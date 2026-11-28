@@ -142,11 +142,11 @@ const CATS=[
  {id:'assurance',n:'Assurance',i:'shield',c:'#5e5ce6'},{id:'maison',n:'Maison (loyer)',i:'home',c:'#ff9f0a'},{id:'free',n:'Free (tél. / internet)',i:'phone',c:'#30b0c7'},
  {id:'voiture',n:'Voiture',i:'car',c:'#ff453a'},{id:'impot',n:'Impôt',i:'doc',c:'#8e8e93'},{id:'entreprise',n:'Entreprise',i:'case',c:'#a2845e'},
  {id:'conso',n:'Courses & consommables',i:'cart',c:'#30d158'},{id:'abos',n:'Abonnements & récurrents',i:'repeat',c:'#bf5af2'},
- {id:'autres',n:'Autres dépenses',i:'wallet',c:'#ff375f'},{id:'echelonne',n:'Paiements en plusieurs fois',i:'card',c:'#0a84ff'},{id:'epargne',n:'Mis de côté (épargne)',i:'cash',c:'#34c759'}];
+ {id:'autres',n:'Autres dépenses',i:'wallet',c:'#ff375f'},{id:'echelonne',n:'Paiements en plusieurs fois',i:'card',c:'#0a84ff'},{id:'credit',n:'Crédits',i:'card',c:'#ff6b35'},{id:'epargne',n:'Mis de côté (épargne)',i:'cash',c:'#34c759'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const NAME0=CATS.map(c=>c.n),RL0={salaire:'Salaire',prime:'Prime d\'activité',apl:'APL',avance:'Avance sur salaire',recu:'Argent reçu',retrait:'Prélevé sur l\'épargne'};
 const SPEND=CATS.filter(c=>c.id!=='epargne').map(c=>c.id);
-const FIXED=['assurance','maison','free','voiture','impot','entreprise','abos','echelonne'];
+const FIXED=['assurance','maison','free','voiture','impot','entreprise','abos','echelonne','credit'];
 const METRICS=[{id:'reg',n:'Revenu régulier (salaire + prime + APL)',inv:true},...SPEND.map(id=>({id,n:CAT[id].n})),{id:'total',n:'Total des dépenses'}];
 const rl=id=>((S.settings.names||{})['rev_'+id])||RL0[id];
 function applyNames(){const nm=S.settings.names||{};CATS.forEach((c,i)=>{c.n=nm[c.id]||NAME0[i];});METRICS.forEach(m=>{if(CAT[m.id])m.n=CAT[m.id].n;});}
@@ -154,7 +154,7 @@ const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Se
 const AB=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
 const ACC=[['Bleu','#0a84ff'],['Indigo','#5e5ce6'],['Violet','#bf5af2'],['Rose','#ff375f'],['Rouge','#ff453a'],['Orange','#ff9f0a'],['Vert','#30d158'],['Graphite','#8e8e93']];
 const UI0={theme:'dark',accent:'#0a84ff',size:'m',dense:false,cents:true,priv:false,catColor:true};
-const DEF={v:1,settings:{seuil:.3,minEuro:30,nbRef:3,objectif:.15,fixes:[],names:{},revFixes:{salaire:0,prime:0,apl:0,avance:0,recu:0,retrait:0}},months:{},invest:[],sel:null,ui:UI0};
+const DEF={v:1,settings:{seuil:.3,minEuro:30,nbRef:3,objectif:.15,fixes:[],names:{},credits:[],savings:[],revFixes:{salaire:0,prime:0,apl:0,avance:0,recu:0,retrait:0}},months:{},invest:[],sel:null,ui:UI0};
 let S=load(),tab='mois',open={autres:true};
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.months)return Object.assign({},DEF,s,{settings:Object.assign({},DEF.settings,s.settings),ui:Object.assign({},UI0,s.ui)});}catch(e){}return JSON.parse(JSON.stringify(DEF));}
@@ -255,7 +255,7 @@ function render(){
  else if(tab==='point'){top=topbar(k,true,eyeBtn());h=vPoint(k);}
  else if(tab==='histo'){top=topbar(null,false,eyeBtn());h=vHisto();}
  else if(tab==='epargne'){top=topbar(null,false,eyeBtn());h=vEpargne();}
- else if(tab==='rev'){top=topbar(null,false,eyeBtn());h=vRevolut();}
+ else if(tab==='rev'){top=topbar(null,false,eyeBtn());h=vRevolut();setTimeout(refreshPrices,0);}
  else{top=topbar(null,false);h=vRegl();}
  $('#top').innerHTML=top;$('#app').innerHTML=h;
 }
@@ -282,7 +282,7 @@ function vMois(k){
   const es=m.entries.filter(e=>e.cat===c.id),t=sum(es.map(e=>e.amount));if(!es.length)return;
   const o=open[c.id];
   h+='<div class="grp"><div class="row ic tap" data-a="tg" data-c="'+c.id+'">'+tile(c.id)+'<div class="g"><b>'+esc(c.n)+'</b><span class="sub">'+es.length+' ligne'+(es.length>1?'s':'')+'</span></div><span class="v">'+eur(t)+'</span>'+ic(o?'left':'right').replace('<svg','<svg class="chev" style="'+(o?'transform:rotate(-90deg)':'')+'"')+'</div>'+
-   (o?es.map(e=>'<div class="row tap" data-a="edit" data-id="'+e.id+'"><span class="g"><span>'+esc(e.label)+'</span>'+(e.sub&&e.sub.length?'<span class="sub">'+e.sub.length+' lignes de détail</span>':'')+'</span><span class="v '+(e.amount<0?'pos':'')+'">'+eur(e.amount)+'</span></div>').join(''):'')+'</div>';
+   (o?es.map(e=>'<div class="row tap" data-a="edit" data-id="'+e.id+'"><span class="g"><span>'+esc(e.label)+'</span>'+(e.sub&&e.sub.length?'<span class="sub">'+e.sub.length+' lignes de détail</span>':'')+(e.cat==='credit'?crSub(e,k):'')+(e.end&&e.cat!=='credit'?'<span class="sub">jusqu’à '+kShort(e.end)+'</span>':'')+'</span><span class="v '+(e.amount<0?'pos':'')+'">'+eur(e.amount)+'</span></div>').join(''):'')+'</div>';
  });
  if(!m.entries.length)h+='<div class="grp"><div class="row"><span class="sub">Aucune dépense. Utilise le bouton + en haut à droite.</span></div></div>';
  if(last)h+='<button class="btn pl" data-a="newmonth">Créer '+kLabel(nextKey(k))+'</button><div class="note">Reprend tes charges fixes (Réglages) et calcule le report automatiquement.</div>';
@@ -330,7 +330,8 @@ function vGraph(rows){
  svg+='</svg>';
  return h+'<div class="sec">Mois par mois, par catégorie</div><div class="grp"><div style="padding:.8rem .9rem .5rem">'+svg+'</div></div>';
 }
-function vEpargne(){
+function vEpargne(){const b=vEpargne0();return b.replace('</h1>','</h1>'+vSavings());}
+function vEpargne0(){
  const rows=activeKeys().map(k=>({k,st:stats(S.months[k]),m:S.months[k]})).filter(x=>x.st.revenus>0);
  if(!rows.length)return '<h1>Épargne</h1><div class="grp"><div class="row"><span class="sub">Renseigne les revenus d\'un mois pour obtenir des conseils.</span></div></div>';
  const n=Math.min(3,rows.length),ln=rows.slice(-n),cur=rows[rows.length-1];
@@ -398,16 +399,16 @@ function vVersements(){
 function vRevolut(){return '<h1>Revolut</h1>'+vInvest()+vVersements();}
 function vInvest(){
  const L=S.invest||[],T=sum(L.map(x=>x.amount)),nw=L.filter(x=>x.eid),chev=ic('right').replace('<svg','<svg class="chev"');
- let h='<div class="sec" style="margin-top:0">Investi sur Revolut</div><div class="grp"><div class="row"><span>Total investi</span><b class="v">'+eur0(T)+'</b></div><div class="row"><span>Déjà présent</span><b class="v">'+eur0(T-sum(nw.map(x=>x.amount)))+'</b></div><div class="row"><span>Ajouté depuis l\'app</span><b class="v">'+eur0(sum(nw.map(x=>x.amount)))+'</b></div></div>';
- h+=L.length?'<div class="grp">'+L.slice().reverse().map(x=>'<div class="row tap" data-a="inv-edit" data-id="'+x.id+'"><div class="g"><span>'+esc(x.label)+'</span><span class="sub">'+(x.eid?kShort(x.k)+' · ajouté aux dépenses du mois':'Déjà présent')+'</span></div><span class="v">'+eur(x.amount)+'</span>'+chev+'</div>').join('')+'</div>':'<div class="note">Aucun investissement noté pour l\'instant.</div>';
- return h+'<button class="btn" data-a="inv-add">Ajouter un investissement</button><div class="note">Un nouvel investissement s\'ajoute dans « Mis de côté » du mois choisi. « Déjà présent » note ce que tu as déjà, sans toucher aux dépenses.</div>';
+ let h='<div class="sec" style="margin-top:0">Investi sur Revolut</div><div class="grp"><div class="row"><span>Total investi</span><b class="v">'+eur0(T)+'</b></div><div class="row"><span>Déjà présent</span><b class="v">'+eur0(T-sum(nw.map(x=>x.amount)))+'</b></div><div class="row"><span>Ajouté depuis l\'app</span><b class="v">'+eur0(sum(nw.map(x=>x.amount)))+'</b></div>'+invTotals(L)+'</div>';
+ h+=L.length?'<div class="grp">'+L.slice().reverse().map(x=>'<div class="row tap" data-a="inv-edit" data-id="'+x.id+'"><div class="g"><span>'+esc(x.label)+'</span><span class="sub">'+(x.eid?kShort(x.k)+' · ajouté aux dépenses du mois':'Déjà présent')+invSub(x)+'</span></div><span class="v">'+eur(invVal(x))+'</span>'+chev+'</div>').join('')+'</div>':'<div class="note">Aucun investissement noté pour l\'instant.</div>';
+ return h+(L.some(x=>x.coin)?'<button class="btn pl" data-a="px">Actualiser les cours</button>':'')+'<button class="btn" data-a="inv-add">Ajouter un investissement</button><div class="note">Un nouvel investissement s\'ajoute dans « Mis de côté » du mois choisi. « Déjà présent » note ce que tu as déjà, sans toucher aux dépenses.</div>';
 }
 function investSheet(id){
  S.invest=S.invest||[];const ex=id?S.invest.find(x=>x.id===id):null,ks=keys();
  if(!ex&&!ks.length){toast('Crée d\'abord un mois');return;}
  let isEx=false;
  const body='<div class="grp"><div class="row"><span class="lab">Libellé</span><input class="f" id="iv-lab" type="text" placeholder="Ex. ETF, Bitcoin" autocomplete="off" value="'+esc(ex?ex.label:'')+'"></div><div class="row"><span class="lab">Montant</span><input class="f" id="iv-amt" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(ex?String(ex.amount).replace('.',','):'')+'"></div>'+
-  (ex?'':'<div class="row"><div class="g"><span>Déjà présent sur Revolut</span><span class="sub">Ne crée pas de dépense dans le mois</span></div>'+sw('ex',false)+'</div><div class="row" id="iv-mrow"><span class="lab">Mois</span><select class="f" id="iv-k">'+ks.slice().reverse().map(k=>'<option value="'+k+'"'+(k===curKey()?' selected':'')+'>'+kLabel(k)+'</option>').join('')+'</select></div>')+'</div>'+
+  (ex?'':'<div class="row"><div class="g"><span>Déjà présent sur Revolut</span><span class="sub">Ne crée pas de dépense dans le mois</span></div>'+sw('ex',false)+'</div><div class="row" id="iv-mrow"><span class="lab">Mois</span><select class="f" id="iv-k">'+ks.slice().reverse().map(k=>'<option value="'+k+'"'+(k===curKey()?' selected':'')+'>'+kLabel(k)+'</option>').join('')+'</select></div>')+'</div>'+invExtra(ex)+
   (ex&&ex.eid?'<div class="note">Lié à la dépense de '+kLabel(ex.k)+' : la modifier met aussi le mois à jour.</div>':'')+(ex?'<button class="btn dg" id="iv-del">Supprimer</button>':'');
  sheet(ex?'Investissement':'Nouvel investissement',ex?'Enregistrer':'Ajouter',body,sh=>{
   const sg=sh.querySelector('[data-tg=ex]');
@@ -416,10 +417,101 @@ function investSheet(id){
    const lab=sh.querySelector('#iv-lab').value.trim()||'Investissement',v=Math.round(Math.abs(num(sh.querySelector('#iv-amt').value))*100)/100;
    if(!v){toast('Entre un montant');return;}
    const lbl='Investissement : '+lab;
-   if(ex){ex.label=lab;ex.amount=v;if(ex.eid&&S.months[ex.k]){const en=S.months[ex.k].entries.find(e=>e.id===ex.eid);if(en){en.label=lbl;en.amount=v;}}}
-   else{const rec={id:rid(),label:lab,amount:v,k:null,eid:null};if(!isEx){rec.k=sh.querySelector('#iv-k').value;rec.eid=rid();S.months[rec.k].entries.push({id:rec.eid,cat:'epargne',label:lbl,amount:v});}S.invest.push(rec);}
-   save();sh.remove();render();toast(ex?'Modifié':'Ajouté');};
+   const cx=sh.querySelector('#iv-coin').value,qx=Math.abs(num(sh.querySelector('#iv-qty').value)),vx=sh.querySelector('#iv-cur').value.trim();
+   const ext={coin:cx||null,qty:cx&&qx?qx:null,cur:vx?Math.abs(num(vx)):null};
+   if(ex){ex.label=lab;ex.amount=v;Object.assign(ex,ext);if(ex.eid&&S.months[ex.k]){const en=S.months[ex.k].entries.find(e=>e.id===ex.eid);if(en){en.label=lbl;en.amount=v;}}}
+   else{const rec=Object.assign({id:rid(),label:lab,amount:v,k:null,eid:null},ext);if(!isEx){rec.k=sh.querySelector('#iv-k').value;rec.eid=rid();S.months[rec.k].entries.push({id:rec.eid,cat:'epargne',label:lbl,amount:v});}S.invest.push(rec);}
+   save();sh.remove();render();toast(ex?'Modifié':'Ajouté');refreshPrices(1);};
   const d=sh.querySelector('#iv-del');if(d)d.onclick=()=>{if(ex.eid&&S.months[ex.k]){S.months[ex.k].entries=S.months[ex.k].entries.filter(e=>e.id!==ex.eid);}S.invest=S.invest.filter(x=>x!==ex);save();sh.remove();render();toast('Supprimé');};
+ });
+}
+const COINS=[['bitcoin','Bitcoin (BTC)'],['ethereum','Ethereum (ETH)'],['solana','Solana (SOL)'],['ripple','XRP'],['cardano','Cardano (ADA)'],['dogecoin','Dogecoin (DOGE)'],['litecoin','Litecoin (LTC)'],['polkadot','Polkadot (DOT)'],['chainlink','Chainlink (LINK)'],['binancecoin','BNB'],['tether','Tether (USDT)']];
+function invTr(x){return !!((x.coin&&x.qty&&S.prices&&S.prices.p&&S.prices.p[x.coin]!=null)||(x.cur!=null&&x.cur!==''));}
+function invVal(x){
+ if(x.coin&&x.qty&&S.prices&&S.prices.p&&S.prices.p[x.coin]!=null)return x.qty*S.prices.p[x.coin];
+ if(x.cur!=null&&x.cur!=='')return x.cur;
+ return x.amount;
+}
+function invSub(x){
+ if(!invTr(x))return '';
+ const g=invVal(x)-x.amount,s=g>=0?'+':'';
+ return ' · investi '+eur0(x.amount)+' · <span class="amt '+(g<0?'neg':'pos')+'">'+s+fmt(g,0)+(x.amount?' ('+s+Math.round(g/x.amount*100)+' %)':'')+'</span>';
+}
+function invTotals(L){
+ if(!L.some(invTr))return '';
+ const T=sum(L.map(x=>x.amount)),V=sum(L.map(invVal)),g=V-T,s=g>=0?'+':'';
+ const ts=S.prices&&S.prices.t?new Date(S.prices.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ return '<div class="row"><span>Valeur actuelle</span><b class="v">'+eur0(V)+'</b></div><div class="row"><div class="g"><span>Plus ou moins-value</span>'+(ts?'<span class="sub">Cours du '+ts+'</span>':'')+'</div><b class="v '+(g<0?'neg':'pos')+'">'+s+eur0(g)+(T?' ('+s+Math.round(g/T*100)+' %)':'')+'</b></div>';
+}
+function invExtra(ex){
+ return '<div class="sec" style="margin-top:.8rem">Suivre le cours (facultatif)</div><div class="grp"><div class="row"><span class="lab">Crypto</span><select class="f" id="iv-coin"><option value="">Aucune</option>'+COINS.map(c=>'<option value="'+c[0]+'"'+(ex&&ex.coin===c[0]?' selected':'')+'>'+c[1]+'</option>').join('')+'</select></div>'+
+  '<div class="row"><span class="lab">Quantité</span><input class="f" id="iv-qty" type="text" inputmode="decimal" placeholder="Ex. 0,015" autocomplete="off" value="'+(ex&&ex.qty?String(ex.qty).replace('.',','):'')+'"></div>'+
+  '<div class="row"><div class="g"><span>Valeur actuelle</span><span class="sub">À la main, pour un ETF ou une action</span></div><input class="f" id="iv-cur" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(ex&&ex.cur!=null?String(ex.cur).replace('.',','):'')+'"></div></div>'+
+  '<div class="note">Crypto : le cours en euros est récupéré en ligne quand tu ouvres l\'onglet Revolut. Sans connexion, le dernier cours connu est gardé.</div>';
+}
+function refreshPrices(force){
+ const ids=[...new Set((S.invest||[]).filter(x=>x.coin&&x.qty).map(x=>x.coin))];
+ if(!ids.length){if(force===true)toast('Aucune crypto suivie');return;}
+ S.prices=S.prices||{t:0,p:{}};
+ if(!force&&Date.now()-(S.prices.a||0)<600000)return;
+ S.prices.a=Date.now();
+ fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=eur').then(r=>r.json()).then(j=>{
+  let ok=false;ids.forEach(i=>{if(j&&j[i]&&typeof j[i].eur==='number'){S.prices.p[i]=j[i].eur;ok=true;}});
+  if(ok){S.prices.t=Date.now();save();render();if(force===true)toast('Cours mis à jour');}else if(force===true)toast('Cours indisponibles');
+ }).catch(()=>{if(force===true)toast('Hors ligne : derniers cours gardés');});
+}
+function reopenCredits(){document.querySelectorAll('.shade').forEach(x=>x.remove());creditsSheet();}
+function creditsSheet(){
+ const L=S.settings.credits=S.settings.credits||[],k=curKey()||nextKey('2026-01');
+ const tot=sum(L.map(c=>crReste(c,k)||0));
+ const body='<div class="grp">'+(L.length?L.map(c=>{const r=crReste(c,k);return '<div class="row ic tap" data-id="'+c.id+'">'+tile('credit')+'<span class="g"><span>'+esc(c.label)+'</span><span class="sub">'+(r==null?'Pas de fin renseignée':r<0.005?'Remboursé ✓':'Reste '+eur(r)+(c.end?' · fin '+kShort(c.end):''))+'</span></span><span class="v">'+eur(c.amount)+'</span></div>';}).join(''):'<div class="row"><span class="sub">Aucun crédit</span></div>')+'</div>'+
+  (L.length?'<div class="note">Reste total à rembourser : '+eur(tot)+'</div>':'')+'<div class="note">Chaque crédit s ajoute tout seul dans « Crédits » à la création d un mois, jusqu au dernier paiement.</div>';
+ sheet('Crédits','Ajouter',body,sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>creditSheet(null);
+  sh.querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>creditSheet(r.dataset.id));
+ },'Fermer');
+}
+function creditSheet(id){
+ const L=S.settings.credits=S.settings.credits||[],ex=id?L.find(c=>c.id===id):null,k=curKey()||'2026-01';
+ const r0=ex?crReste(ex,k):null;
+ const body='<div class="grp"><div class="row"><span class="lab">Nom</span><input class="f" id="cr-lab" type="text" placeholder="Ex. Crédit voiture" autocomplete="off" value="'+esc(ex?ex.label:'')+'"></div>'+
+  '<div class="row"><span class="lab">Mensualité</span><input class="f" id="cr-amt" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(ex?String(ex.amount).replace('.',','):'')+'"></div>'+
+  '<div class="row"><div class="g"><span>Dernier paiement</span><span class="sub">Mois de la dernière mensualité</span></div><input class="f" id="cr-end" type="month" value="'+esc(ex&&ex.end||'')+'"></div>'+
+  '<div class="row"><div class="g"><span>Reste à payer</span><span class="sub">Facultatif, après le paiement de '+kLabel(k)+'</span></div><input class="f" id="cr-res" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(r0!=null?String(r0).replace('.',','):'')+'"></div></div>'+
+  '<div class="note">Donne au moins le dernier paiement ou le reste à payer : l app calcule le reste mois après mois et arrête le crédit quand tout est remboursé.</div>'+(ex?'<button class="btn dg" id="cr-del">Supprimer</button>':'');
+ sheet(ex?'Crédit':'Nouveau crédit',ex?'Enregistrer':'Ajouter',body,sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>{
+   const lab=sh.querySelector('#cr-lab').value.trim(),am=Math.round(Math.abs(num(sh.querySelector('#cr-amt').value))*100)/100,en=sh.querySelector('#cr-end').value,rs=sh.querySelector('#cr-res').value.trim();
+   if(!lab){toast('Donne un nom au crédit');return;}
+   if(!am){toast('Entre la mensualité');return;}
+   if(!en&&!rs){toast('Entre le dernier paiement ou le reste à payer');return;}
+   const old=ex?ex.label:lab,c={id:ex?ex.id:rid(),label:lab,amount:am};
+   if(en)c.end=en;if(rs){c.reste=Math.round(Math.abs(num(rs))*100)/100;c.rk=k;}
+   if(ex)L[L.indexOf(ex)]=c;else L.push(c);
+   syncCredit(c,old,k,false);save();render();reopenCredits();toast(ex?'Modifié':'Ajouté');};
+  const d=sh.querySelector('#cr-del');if(d)d.onclick=()=>{syncCredit(ex,ex.label,k,true);L.splice(L.indexOf(ex),1);save();render();reopenCredits();toast('Supprimé');};
+ });
+}
+function vSavings(){
+ const sv=S.settings.savings||[],L=S.invest||[],ks=keys();
+ const mois=sum(ks.map(k=>sum(S.months[k].entries.filter(e=>e.cat==='epargne'&&!L.some(x=>x.eid===e.id)).map(e=>e.amount)))),ret=sum(ks.map(k=>S.months[k].rev.retrait||0));
+ const inv=sum(L.map(invVal)),man=sum(sv.map(x=>x.amount)),tot=mois-ret+inv+man,chev=ic('right').replace('<svg','<svg class="chev"');
+ const row=(l,v,s)=>'<div class="row"><div class="g"><span>'+l+'</span>'+(s?'<span class="sub">'+s+'</span>':'')+'</div><b class="v">'+v+'</b></div>';
+ let h='<div class="sec" style="margin-top:0">Mon épargne</div><div class="grp"><div class="row"><div class="g"><b>Total mis de côté</b><span class="sub">Tout ce que tu as de côté, d après l app</span></div><b class="v pos">'+eur0(tot)+'</b></div>'+
+  row('Mis de côté dans les mois',eur0(mois-ret),ret?'Après '+eur0(ret)+' repris sur l épargne':'')+row('Investissements Revolut',eur0(inv),L.some(invTr)?'Valeur actuelle':'')+
+  sv.map(x=>'<div class="row tap" data-a="sv-edit" data-id="'+x.id+'"><div class="g"><span>'+esc(x.label)+'</span><span class="sub">Solde noté à la main</span></div><span class="v">'+eur(x.amount)+'</span>'+chev+'</div>').join('')+'</div>'+
+  '<button class="btn" data-a="sv-add">Ajouter un solde (Livret A…)</button><div class="note">Les soldes notés à la main ne bougent pas tout seuls : mets-les à jour de temps en temps.</div>';
+ return h;
+}
+function savingSheet(id){
+ const L=S.settings.savings=S.settings.savings||[],ex=id?L.find(x=>x.id===id):null;
+ const body='<div class="grp"><div class="row"><span class="lab">Nom</span><input class="f" id="sv-lab" type="text" placeholder="Ex. Livret A" autocomplete="off" value="'+esc(ex?ex.label:'')+'"></div><div class="row"><span class="lab">Solde</span><input class="f" id="sv-amt" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(ex?String(ex.amount).replace('.',','):'')+'"></div></div>'+(ex?'<button class="btn dg" id="sv-del">Supprimer</button>':'');
+ sheet(ex?'Solde':'Nouveau solde',ex?'Enregistrer':'Ajouter',body,sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>{
+   const lab=sh.querySelector('#sv-lab').value.trim()||'Épargne',v=Math.round(num(sh.querySelector('#sv-amt').value)*100)/100;
+   if(ex){ex.label=lab;ex.amount=v;}else L.push({id:rid(),label:lab,amount:v});
+   save();sh.remove();render();toast(ex?'Modifié':'Ajouté');};
+  const d=sh.querySelector('#sv-del');if(d)d.onclick=()=>{L.splice(L.indexOf(ex),1);save();sh.remove();render();toast('Supprimé');};
  });
 }
 function searchRes(q){
@@ -444,10 +536,11 @@ function vRegl(){
  '<div class="row"><div class="g"><span>Masquer les montants</span><span class="sub">Floute les chiffres (bouton œil en haut)</span></div><span class="v">'+sw('priv',u.priv)+'</span></div></div>'+
  '<div class="sec">Alertes et objectif</div><div class="grp">'+F('Seuil d\'alerte (%)','seuil',Math.round(s.seuil*100),'decimal')+F('Écart minimum (€)','minEuro',s.minEuro,'decimal')+F('Mois de référence','nbRef',s.nbRef,'numeric')+F('Objectif d\'épargne (%)','objectif',Math.round(s.objectif*100),'decimal')+'</div>'+
  '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Même montant chaque mois, reprises à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
+  '<div class="row tap" data-a="credits"><div class="g"><span>Crédits</span><span class="sub">Voiture… : mensualité, fin, reste à payer</span></div><span class="v sub">'+(s.credits||[]).length+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="names"><div class="g"><span>Renommer</span><span class="sub">Catégories et lignes de revenus</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(Object.values(revFx())))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.11</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.12</div>';
  return h;
 }
 
@@ -462,12 +555,13 @@ function entrySheet(target,id){
  const list=target==='tpl'?S.settings.fixes:S.months[target].entries,ex=id?list.find(e=>e.id===id):null,hints=labelHints();
  let cat=ex?ex.cat:(target==='tpl'?'abos':'autres');const amt=ex?Math.abs(ex.amount):'',neg=ex&&ex.amount<0;
  let subs=ex&&ex.sub?JSON.parse(JSON.stringify(ex.sub)):[];
- const cats=target==='tpl'?CATS.filter(c=>c.id!=='epargne'):CATS;
+ const cats=target==='tpl'?CATS.filter(c=>c.id!=='epargne'&&c.id!=='credit'):CATS;
  const catRows=()=>cats.map(c=>'<div class="row ic tap" data-cat="'+c.id+'">'+tile(c.id)+'<span class="g"><span>'+esc(c.n)+'</span></span>'+(c.id===cat?ic('check').replace('<svg','<svg class="chk"'):'')+'</div>').join('');
  const subRows=()=>subs.map((q,i)=>'<div class="row"><input class="f l" data-sl="'+i+'" type="text" placeholder="Libellé (obligatoire)" autocomplete="off" value="'+esc(q.label)+'"><input class="f r" data-sa="'+i+'" type="text" inputmode="decimal" placeholder="+ ou - 0,00" autocomplete="off" value="'+(q.amount===''||q.amount==null?'':String(q.amount).replace('.',','))+'"><button class="ib" data-sd="'+i+'" aria-label="Supprimer la ligne">'+ic('x')+'</button></div>').join('');
  const body='<div class="grp"><div class="row"><span class="lab" id="f-alab">Montant</span><input class="f" id="f-amt" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(amt===''?'':String(amt).replace('.',','))+'"></div>'+
   '<div class="row"><span class="lab">Libellé</span><input class="f" id="f-lab" type="text" list="hints" placeholder="Ex. Boulangerie" autocomplete="off" value="'+esc(ex?ex.label:'')+'"><datalist id="hints">'+Object.keys(hints).map(l=>'<option value="'+esc(l)+'">').join('')+'</datalist></div>'+
   '<div class="row" id="f-negrow"><div class="g"><span>Remboursement ou entrée d\'argent</span><span class="sub">Enregistre le montant en négatif</span></div>'+sw('neg',neg)+'</div></div>'+
+  '<div class="sec" style="margin-top:.8rem">Paiement en plusieurs fois</div><div class="grp"><div class="row"><div class="g"><span>Dernier paiement</span><span class="sub">Facultatif : arrêt automatique ensuite</span></div><input class="f" id="f-end" type="month" value="'+esc(ex&&ex.end||'')+'"></div></div>'+
   '<div class="sec" style="margin-top:.8rem">Détail du montant</div><div class="grp" id="f-subs">'+subRows()+'</div><button class="btn pl" id="f-addsub">Ajouter une ligne de détail</button><div class="note" id="f-subnote"></div>'+
   '<div class="sec" style="margin-top:.8rem">Catégorie</div><div class="grp mx" id="f-cats">'+catRows()+'</div>'+(ex?'<button class="btn dg" id="f-del">Supprimer</button>':'');
  sheet(ex?'Modifier':(target==='tpl'?'Charge fixe':'Dépense'),ex?'Enregistrer':'Ajouter',body,sh=>{
@@ -489,7 +583,7 @@ function entrySheet(target,id){
    if(bad>=0){toast('Chaque ligne de détail a besoin d un libellé');const l=sh.querySelectorAll('[data-sl]')[bad];if(l)l.focus();return;}
    const clean=subs.filter(q=>num(q.amount)!==0).map(q=>({id:q.id||rid(),label:String(q.label).trim(),amount:Math.round(num(q.amount)*100)/100}));
    let v;if(clean.length)v=Math.round(sum(clean.map(q=>q.amount))*100)/100;else{v=Math.abs(num(a.value));if(!v){toast('Entre un montant');return;}if(isNeg)v=-v;}
-   const e={id:ex?ex.id:rid(),cat,label:lab.value.trim()||'(sans nom)',amount:Math.round(v*100)/100};if(clean.length)e.sub=clean;
+   const e={id:ex?ex.id:rid(),cat,label:lab.value.trim()||'(sans nom)',amount:Math.round(v*100)/100};if(clean.length)e.sub=clean;{const en=sh.querySelector('#f-end').value;if(en)e.end=en;}
    if(ex)list[list.indexOf(ex)]=e;else list.push(e);save();sh.remove();render();if(target==='tpl')reopenFixed();toast(ex?'Modifié':'Ajouté');};
   const d=sh.querySelector('#f-del');if(d)d.onclick=()=>{list.splice(list.indexOf(ex),1);save();sh.remove();render();if(target==='tpl')reopenFixed();toast('Supprimé');};
  });
@@ -525,9 +619,41 @@ function revSheet(k){
 }
 
 /* ---------- actions ---------- */
+const mDiff=(a,b)=>{const x=a.split('-').map(Number),y=b.split('-').map(Number);return (x[0]-y[0])*12+x[1]-y[1];};
+const hasRes=c=>c.reste!=null&&c.reste!==''&&c.rk;
+function crReste(c,k){
+ if(hasRes(c))return Math.max(0,Math.round((c.reste-c.amount*mDiff(k,c.rk))*100)/100);
+ if(c.end)return Math.max(0,Math.round(c.amount*mDiff(c.end,k)*100)/100);
+ return null;
+}
+function crActive(c,k){
+ if(c.end&&mDiff(k,c.end)>0)return false;
+ if(hasRes(c)&&mDiff(k,c.rk)>0&&c.reste-c.amount*(mDiff(k,c.rk)-1)<0.005)return false;
+ return true;
+}
+function crSub(e,k){
+ const c=(S.settings.credits||[]).find(x=>x.label===e.label);if(!c)return '';
+ const r=crReste(c,k);if(r==null)return '';
+ return '<span class="sub">'+(r<0.005?'Remboursé ✓':'Reste à payer '+eur(r))+(c.end?' · fin '+kShort(c.end):'')+'</span>';
+}
+function mkEntries(k,pk){
+ const out=S.settings.fixes.filter(f=>!f.end||mDiff(k,f.end)<=0).map(cp);
+ if(pk&&S.months[pk])S.months[pk].entries.forEach(e=>{
+  if(e.end&&e.cat!=='credit'&&mDiff(k,e.end)<=0&&!out.some(o=>o.label===e.label&&o.cat===e.cat)){const c=cp(e);delete c.sub;out.push(c);}});
+ (S.settings.credits||[]).forEach(c=>{if(crActive(c,k))out.push({id:rid(),cat:'credit',label:c.label,amount:c.amount});});
+ return out;
+}
+function syncCredit(c,oldLabel,fromK,dropFuture){
+ keys().forEach(kk=>{
+  if(mDiff(kk,fromK)<0)return;
+  const m=S.months[kk];
+  m.entries=m.entries.filter(e=>!(e.cat==='credit'&&(e.label===oldLabel||e.label===c.label)&&(mDiff(kk,fromK)>0||!dropFuture)));
+  if(!dropFuture&&crActive(c,kk))m.entries.push({id:rid(),cat:'credit',label:c.label,amount:c.amount});
+ });
+}
 function newMonth(){
  const ks=keys(),last=ks[ks.length-1],k=nextKey(last),prev=stats(S.months[last]);
- S.months[k]={rev:revFx(),report:Math.max(0,Math.round(-prev.reste*100)/100),entries:S.settings.fixes.map(cp)};
+ S.months[k]={rev:revFx(),report:Math.max(0,Math.round(-prev.reste*100)/100),entries:mkEntries(k,last)};
  S.sel=k;save();render();toast(kLabel(k)+' créé');
 }
 function download(){
@@ -568,6 +694,10 @@ document.addEventListener('click',e=>{
  else if(a==='fixes')fixedSheet();
  else if(a==='revfix')revFixSheet();
  else if(a==='names')namesSheet();
+ else if(a==='credits')creditsSheet();
+ else if(a==='sv-add')savingSheet(null);
+ else if(a==='sv-edit')savingSheet(t.dataset.id);
+ else if(a==='px')refreshPrices(true);
  else if(a==='inv-add')investSheet(null);
  else if(a==='inv-edit')investSheet(t.dataset.id);
  else if(a==='rev')revSheet(k);
@@ -578,7 +708,7 @@ document.addEventListener('click',e=>{
  else if(a==='export')download();
  else if(a==='import')importFile();
  else if(a==='reset-ui'){S.ui=Object.assign({},UI0);save();render();toast('Apparence réinitialisée');}
- else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:revFx(),report:0,entries:S.settings.fixes.map(cp)};S.sel=key;save();render();}
+ else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:revFx(),report:0,entries:mkEntries(key,null)};S.sel=key;save();render();}
  else if(a==='wipe'){if(confirm('Effacer toutes les données de ce téléphone ? (Pense à exporter avant)')&&confirm('Vraiment tout effacer ?')){S=JSON.parse(JSON.stringify(DEF));save();render();}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){const r=document.getElementById('qres');if(r)r.innerHTML=searchRes(e.target.value);return;}if(e.target.matches('[data-color]')){S.ui.accent=e.target.value;applyUI();}});
