@@ -224,7 +224,7 @@ function plan(k){
  const vref=s=>hasFx?Math.max(0,s.depenses-fxTot):s.vie;
  const rev=avg(s=>s.reg),fixed=hasFx?fxTot:avg(s=>sum(FIXED.map(id=>s.by[id]))),obj=rev*S.settings.objectif;
  const budget=rev-fixed-obj,spent=vsel,marge=budget-spent,best=Math.min(...rs.map(vref));
- return{rev,fixed,obj,budget,spent,marge,max:rev-fixed-best,avgNet:avg(s=>s.net),n};
+ return{net:st.net,rev,fixed,obj,budget,spent,marge,max:rev-fixed-best,avgNet:avg(s=>s.net),n};
 }
 
 /* ---------- composants ---------- */
@@ -243,13 +243,14 @@ const sw=(name,on)=>'<button class="sw '+(on?'on':'')+'" data-tg="'+name+'" role
 function render(){
  applyUI();
  const k=curKey();
- const T=[['mois','cal','Mois'],['point','bell','Point'],['histo','chart','Historique'],['regl','sliders','Réglages']];
+ const T=[['mois','cal','Mois'],['point','bell','Point'],['histo','chart','Historique'],['rev','wallet','Revolut'],['regl','sliders','Réglages']];
  $('#tabs').innerHTML=T.map(t=>'<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+ic(t[1])+t[2]+'</button>').join('');
  let top='',h='';
  if(!k&&tab!=='regl'){top=topbar(null,false);h=welcome();}
  else if(tab==='mois'){top=topbar(k,true,'');h=vMois(k);}
  else if(tab==='point'){top=topbar(k,true,eyeBtn());h=vPoint(k);}
  else if(tab==='histo'){top=topbar(null,false,eyeBtn());h=vHisto();}
+ else if(tab==='rev'){top=topbar(null,false,eyeBtn());h=vRevolut();}
  else{top=topbar(null,false);h=vRegl();}
  $('#top').innerHTML=top;$('#app').innerHTML=h;
 }
@@ -296,7 +297,8 @@ function vPoint(k){
  else{
   const adv=p.budget<0?'Tes charges fixes et ton objectif dépassent ton revenu de référence : baisse l\'objectif ou les charges.':p.marge<0?'Tu as dépassé ton budget de '+fmt(-p.marge,0)+' : évite les extras jusqu\'à la fin du mois.':'Tu peux encore dépenser '+fmt(p.marge,0)+' en courses et extras ce mois-ci, tout en mettant '+fmt(p.obj,0)+' de côté.';
   const R=(l,v,c,s)=>'<div class="row"><div class="g"><span>'+l+'</span>'+(s?'<span class="sub">'+s+'</span>':'')+'</div><b class="v '+(c||'')+'">'+v+'</b></div>';
-  h+='<div class="grp"><div class="row"><b>'+esc(adv)+'</b></div></div><div class="grp">'+
+  const gp=p.obj>0?Math.max(0,Math.min(1,p.net/p.obj)):0;
+  h+='<div class="grp"><div class="row"><b>'+esc(adv)+'</b></div></div><div class="grp"><div class="row"><div class="g"><span>Objectif d\'épargne du mois</span><span class="sub">'+eur0(Math.max(0,p.net))+' sur '+eur0(p.obj)+' ('+Math.round(gp*100)+' %)</span></div></div><div class="hb"><span class="b"><i style="width:'+gp*100+'%"></i></span></div></div><div class="grp">'+
    R('Revenu régulier de référence',eur0(p.rev))+R('Charges fixes',eur0(p.fixed))+R('Objectif d\'épargne ('+pct(S.settings.objectif)+')',eur0(p.obj))+R('Budget maximum dépenses variables',eur0(p.budget))+
    R('Déjà dépensé ce mois',eur0(p.spent))+R('Marge restante',eur0(p.marge),p.marge<0?'neg':'pos')+R('Épargne maximale théorique',eur0(p.max),'','Si tu dépenses comme ton meilleur mois récent')+R('Épargne nette moyenne réelle',eur0(p.avgNet))+'</div>';
  }
@@ -317,9 +319,32 @@ function vHisto(){
  h+='<div class="sec">Revenus et dépenses</div><div class="grp"><div style="padding:.8rem .9rem .5rem">'+svg+'<div class="sub" style="margin-top:.3rem">Revenus en gris · dépenses en couleur d\'accent</div></div></div>';
  const n=Math.min(6,rows.length),ln=rows.slice(-n),cat=SPEND.map(id=>({id,v:sum(ln.map(x=>x.st.by[id]))/n})).filter(c=>c.v>0).sort((a,b)=>b.v-a.v),cm=Math.max(1,...cat.map(c=>c.v));
  h+='<div class="sec">Où part l\'argent · moyenne sur '+n+' mois</div><div class="grp" style="padding:.3rem 0">'+cat.map(c=>'<div class="hb"><span class="n">'+esc(CAT[c.id].n.split(' (')[0])+'</span><span class="b"><i style="width:'+c.v/cm*100+'%"></i></span><span class="x">'+eur0(c.v)+'</span></div>').join('')+'</div>';
+ const c4=rows.slice(-4);if(c4.length>1){h+='<div class="sec">Catégories · mois par mois</div><div class="grp"><div class="tr h" style="grid-template-columns:1.3fr repeat('+c4.length+',1fr)"><span>Catégorie</span>'+c4.map(x=>'<span>'+kShort(x.k).slice(0,4)+'</span>').join('')+'</div>'+SPEND.filter(id=>c4.some(x=>x.st.by[id]>0)).map(id=>'<div class="tr" style="grid-template-columns:1.3fr repeat('+c4.length+',1fr)"><span>'+esc(CAT[id].n.split(' (')[0])+'</span>'+c4.map(x=>'<span>'+eur0(x.st.by[id])+'</span>').join('')+'</div>').join('')+'</div>';}
+ h+='<div class="sec">Recherche</div><div class="grp"><div class="row"><input class="f l" id="q" type="search" placeholder="Chercher une dépense (ex. PayPal)" autocomplete="off"></div></div><div id="qres"></div>';
  h+='<div class="sec">Mois par mois</div><div class="grp"><div class="tr h"><span>Mois</span><span>Revenus</span><span>Dépenses</span><span>Net</span><span></span></div>'+
   rows.slice().reverse().map(x=>'<div class="tr tap" data-a="open-month" data-k="'+x.k+'"><span>'+kShort(x.k)+'</span><span>'+eur0(x.st.revenus)+'</span><span>'+eur0(x.st.depenses)+'</span><span class="'+(x.st.net<0?'neg':'pos')+'">'+eur0(x.st.net)+'</span><span>'+(nbAlerts(x.k)?'<i class="bd r" style="padding:0 .35rem">'+nbAlerts(x.k)+'</i>':'')+'</span></div>').join('')+'</div>';
  return h;
+}
+
+/* ---------- Revolut + recherche ---------- */
+const isRev=s=>/revolut/i.test(s||'');
+function revLines(m){const o=[];m.entries.forEach(e=>{if(e.sub&&e.sub.length){e.sub.forEach(q=>{if(isRev(q.label)||isRev(e.label))o.push({label:q.label,amount:q.amount});});}else if(isRev(e.label))o.push({label:e.label,amount:e.amount});});return o;}
+function vRevolut(){
+ const ks=keys(),rows=ks.map(k=>({k,l:revLines(S.months[k]),st:stats(S.months[k])})).map(x=>Object.assign(x,{t:sum(x.l.map(y=>y.amount))}));
+ const act=rows.filter(x=>x.l.length);
+ if(!act.length)return '<h1>Revolut</h1><div class="grp"><div class="row"><span class="sub">Aucune opération Revolut trouvée. Les dépenses dont le libellé (ou une ligne de détail) contient « Revolut » sont reprises ici.</span></div></div>';
+ const T=sum(act.map(x=>x.t)),R=sum(act.map(x=>x.st.revenus)),mx=Math.max(1,...act.map(x=>x.t));
+ let h='<h1>Revolut</h1><div class="grp"><div class="row"><span>Total versé</span><b class="v">'+eur0(T)+'</b></div><div class="row"><span>Moyenne par mois</span><b class="v">'+eur0(T/act.length)+'</b></div><div class="row"><span>Part de tes revenus</span><b class="v">'+(R>0?pct(T/R):'–')+'</b></div><div class="row"><span>Opérations</span><b class="v">'+sum(act.map(x=>x.l.length))+'</b></div></div><div class="note">Somme des recharges et versements vers Revolut, sur '+act.length+' mois.</div>';
+ h+='<div class="sec">Mois par mois</div><div class="grp" style="padding:.3rem 0">'+act.map(x=>'<div class="hb"><span class="n">'+kShort(x.k)+'</span><span class="b"><i style="width:'+x.t/mx*100+'%"></i></span><span class="x">'+eur0(x.t)+'</span></div>').join('')+'</div>';
+ const last=act[act.length-1];
+ h+='<div class="sec">Détail · '+kShort(last.k)+'</div><div class="grp">'+last.l.map(y=>'<div class="row"><span class="g"><span>'+esc(y.label)+'</span></span><span class="v">'+eur(y.amount)+'</span></div>').join('')+'</div>';
+ return h;
+}
+function searchRes(q){
+ const n=q.trim().toLowerCase();if(n.length<2)return '';
+ const hits=[];keys().forEach(k=>S.months[k].entries.forEach(e=>{if((e.label||'').toLowerCase().includes(n))hits.push({k,label:e.label,amount:e.amount});else if(e.sub)e.sub.forEach(s=>{if((s.label||'').toLowerCase().includes(n))hits.push({k,label:e.label+' · '+s.label,amount:s.amount});});}));
+ if(!hits.length)return '<div class="note">Aucun résultat.</div>';
+ return '<div class="grp">'+hits.map(x=>'<div class="row tap" data-a="open-month" data-k="'+x.k+'"><span class="g"><span>'+esc(x.label)+'</span><span class="sub">'+kShort(x.k)+'</span></span><span class="v">'+eur(x.amount)+'</span></div>').join('')+'</div><div class="note">'+hits.length+' résultat'+(hits.length>1?'s':'')+' · total '+eur(sum(hits.map(x=>x.amount)))+'</div>';
 }
 
 /* ---------- Réglages ---------- */
@@ -338,7 +363,7 @@ function vRegl(){
  '<div class="sec">Alertes et objectif</div><div class="grp">'+F('Seuil d\'alerte (%)','seuil',Math.round(s.seuil*100),'decimal')+F('Écart minimum (€)','minEuro',s.minEuro,'decimal')+F('Mois de référence','nbRef',s.nbRef,'numeric')+F('Objectif d\'épargne (%)','objectif',Math.round(s.objectif*100),'decimal')+'</div>'+
  '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Même montant chaque mois, reprises à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.3</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.4</div>';
  return h;
 }
 
@@ -454,7 +479,7 @@ document.addEventListener('click',e=>{
  else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:{salaire:0,prime:0,avance:0,recu:0,retrait:0},report:0,entries:S.settings.fixes.map(cp)};S.sel=key;save();render();}
  else if(a==='wipe'){if(confirm('Effacer toutes les données de ce téléphone ? (Pense à exporter avant)')&&confirm('Vraiment tout effacer ?')){S=JSON.parse(JSON.stringify(DEF));save();render();}}
 });
-document.addEventListener('input',e=>{if(e.target.matches('[data-color]')){S.ui.accent=e.target.value;applyUI();}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){const r=document.getElementById('qres');if(r)r.innerHTML=searchRes(e.target.value);return;}if(e.target.matches('[data-color]')){S.ui.accent=e.target.value;applyUI();}});
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-color]')){S.ui.accent=e.target.value;save();render();return;}
  const i=e.target.closest('[data-s]');if(!i)return;const id=i.dataset.s,v=num(i.value);
