@@ -71,6 +71,7 @@ input.f,select.f{width:100%;border:0;background:transparent;font-size:1rem;text-
 .priv .amt{filter:blur(7px);user-select:none}
 .note{font-size:.8125rem;color:var(--tx2);margin:.4rem .9rem 0}
 .mx{max-height:48vh;overflow:auto}
+.bd.b{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
 
 /* ===== v3 : Revolut x Apple ===== */
 :root{--bg:#f2f3f7;--card:#fff;--sep:rgba(60,60,67,.12)}
@@ -193,20 +194,34 @@ const mv=(st,id)=>id==='reg'?st.reg:id==='total'?st.depenses:st.by[id];
 const activeKeys=()=>keys().filter(k=>stats(S.months[k]).active);
 function refKeys(k){return activeKeys().filter(x=>x<k).slice(-S.settings.nbRef);}
 function refStats(k){const ks=refKeys(k);return ks.length?ks.map(x=>stats(S.months[x])):null;}
+function monthDone(k){const d=new Date(),cur=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return k<cur||(k===cur&&d.getDate()>=25);}
 function alertsFor(k){
  const st=stats(S.months[k]),rs=refStats(k),sg=S.settings;
  return METRICS.map(M=>{
   const val=mv(st,M.id);if(!rs)return{M,val,ref:null,alert:false};
   const ref=sum(rs.map(s=>mv(s,M.id)))/rs.length,diff=val-ref;
-  const alert=M.inv?(-diff>=sg.minEuro&&val<ref*(1-sg.seuil)):(diff>=sg.minEuro&&val>ref*(1+sg.seuil));
-  return{M,val,ref,diff,pct:ref>0?diff/ref:null,alert};
+  const done=monthDone(k);
+  const alert=M.inv?(done&&-diff>=sg.minEuro&&val<ref*(1-sg.seuil)):(diff>=sg.minEuro&&val>ref*(1+sg.seuil));
+  const low=done&&(M.inv?(diff>=sg.minEuro&&val>ref*(1+sg.seuil)):(-diff>=sg.minEuro&&val<ref*(1-sg.seuil)));
+  return{M,val,ref,diff,pct:ref>0?diff/ref:null,alert,low};
  });
 }
 const nbAlerts=k=>alertsFor(k).filter(a=>a.alert&&a.M.id!=='total').length;
+const nz=t=>' '+String(t==null?'':t).toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const fixMatch=(e,f)=>{const a=nz(e.label),b=nz(f.label);return a.trim()&&b.trim()&&(a.includes(b)||b.includes(a));};
+function fixedCheck(k){
+ const m=S.months[k],fx=S.settings.fixes;if(!fx.length)return null;
+ const d=new Date(),cur=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),used={};let any=false;
+ const r=fx.map(f=>{const e=m.entries.find(x=>!used[x.id]&&fixMatch(x,f));if(!e)return{f,s:k<cur?'miss':'wait'};used[e.id]=1;any=true;return{f,e,s:Math.abs(e.amount-f.amount)<.005?'ok':'diff'};});
+ return any?r:null;
+}
 function plan(k){
- const rs=refStats(k);if(!rs)return null;const st=stats(S.months[k]),n=rs.length,avg=f=>sum(rs.map(f))/n;
- const rev=avg(s=>s.reg),fixed=avg(s=>sum(FIXED.map(id=>s.by[id]))),obj=rev*S.settings.objectif;
- const budget=rev-fixed-obj,spent=st.vie,marge=budget-spent,best=Math.min(...rs.map(s=>s.vie));
+ const ks=refKeys(k);if(!ks.length)return null;const rs=ks.map(x=>stats(S.months[x])),st=stats(S.months[k]),n=rs.length,avg=f=>sum(rs.map(f))/n,fx=S.settings.fixes,hasFx=fx.length>0;
+ const fxTot=sum(fx.map(f=>f.amount)),chk=hasFx?fixedCheck(k):null;
+ const vsel=hasFx?st.depenses-(chk?sum(chk.filter(x=>x.e).map(x=>x.e.amount)):0):st.vie;
+ const vref=s=>hasFx?Math.max(0,s.depenses-fxTot):s.vie;
+ const rev=avg(s=>s.reg),fixed=hasFx?fxTot:avg(s=>sum(FIXED.map(id=>s.by[id]))),obj=rev*S.settings.objectif;
+ const budget=rev-fixed-obj,spent=vsel,marge=budget-spent,best=Math.min(...rs.map(vref));
  return{rev,fixed,obj,budget,spent,marge,max:rev-fixed-best,avgNet:avg(s=>s.net),n};
 }
 
@@ -243,12 +258,15 @@ function vMois(k){
  const m=S.months[k],st=stats(m),al=alertsFor(k),nb=al.filter(a=>a.alert&&a.M.id!=='total'),p=plan(k),last=keys().slice(-1)[0]===k;
  const qa=(a,i,l,g)=>'<button data-a="'+a+'" class="'+(g?'g':'')+'"><i>'+ic(i)+'</i>'+l+'</button>';
  let h='<div class="hero2"><div class="k">Reste disponible</div><div class="big '+(st.reste<0?'neg':'')+'">'+eur(st.reste)+'</div>';
- if(p){const r=p.budget>0?Math.min(p.spent/p.budget,1):1;h+='<div class="pl"><div class="sub" style="display:flex;justify-content:space-between"><span>Courses et autres · budget '+eur0(p.budget)+'</span><span class="'+(p.marge<0?'neg':'')+'">'+(p.marge<0?'dépassé de '+eur0(-p.marge):'reste '+eur0(p.marge))+'</span></div><div class="pb '+(p.marge<0?'o':'')+'"><i style="width:'+Math.max(0,r)*100+'%"></i></div></div>';}
+ if(p){const r=p.budget>0?Math.min(p.spent/p.budget,1):1;h+='<div class="pl"><div class="sub" style="display:flex;justify-content:space-between"><span>Dépenses variables · budget '+eur0(p.budget)+'</span><span class="'+(p.marge<0?'neg':'')+'">'+(p.marge<0?'dépassé de '+eur0(-p.marge):'reste '+eur0(p.marge))+'</span></div><div class="pb '+(p.marge<0?'o':'')+'"><i style="width:'+Math.max(0,r)*100+'%"></i></div></div>';}
  h+='<div class="qa">'+qa('add','plus','Dépense')+qa('rev','wallet','Revenus',1)+qa('goto-point','bell','Alertes',1)+qa('priv',S.ui.priv?'eyeoff':'eye','Masquer',1)+'</div></div>';
  h+='<div class="minis"><div class="mini"><div class="l"><i style="background:var(--grn)"></i>Revenus</div><b>'+eur0(st.revenus)+'</b></div><div class="mini"><div class="l"><i style="background:var(--red)"></i>Dépenses</div><b>'+eur0(st.depenses)+'</b></div><div class="mini"><div class="l"><i style="background:var(--ac)"></i>Épargne</div><b>'+eur0(st.epargne)+'</b></div></div>';
  if(m.report)h+='<div class="grp"><div class="row"><span>Report du mois précédent</span><span class="v">'+eur(m.report)+'</span></div></div>';
- if(nb.length)h+='<div class="grp"><div class="row tap" data-a="goto-point"><div class="g"><b>'+nb.length+' alerte'+(nb.length>1?'s':'')+'</b><span class="sub">'+nb.map(a=>esc(a.M.n.split(' (')[0])).join(' · ')+'</span></div><span class="bd r">À surveiller</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>';
- else if(refKeys(k).length)h+='<div class="grp"><div class="row"><span>Aucun écart inhabituel</span><span class="bd g v">OK</span></div></div>';
+ const fc=fixedCheck(k)||[],fb=fc.filter(x=>x.s==='diff'||x.s==='miss'),lw=al.filter(x=>x.low&&x.M.id!=='total'&&!x.M.inv);
+ const items=nb.map(x=>esc(x.M.n.split(' (')[0])).concat(fb.map(x=>esc(x.f.label)+(x.s==='diff'?' (montant différent)':' (manquante)')));
+ if(items.length)h+='<div class="grp"><div class="row tap" data-a="goto-point"><div class="g"><b>'+items.length+' alerte'+(items.length>1?'s':'')+'</b><span class="sub">'+items.join(' · ')+'</span></div><span class="bd r">À surveiller</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>';
+ else if(refKeys(k).length||fc.length)h+='<div class="grp"><div class="row"><span>Tout est dans la moyenne</span><span class="bd g v">OK</span></div></div>';
+ if(lw.length)h+='<div class="grp"><div class="row tap" data-a="goto-point"><div class="g"><b>Anormalement bas</b><span class="sub">'+lw.map(x=>esc(x.M.n.split(' (')[0])).join(' · ')+'</span></div><span class="bd b">Sous ta moyenne</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>';
  const blank=st.revenus===0;
  h+='<div class="grp"><div class="row tap" data-a="rev"><div class="g"><b>Revenus du mois</b><span class="sub">'+(blank?'À renseigner : salaire, prime…':'Salaire '+eur0(m.rev.salaire)+' · Prime '+eur0(m.rev.prime))+'</span></div><span class="v">'+eur(st.revenus)+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>';
  h+='<div class="sec">Dépenses par catégorie</div>';
@@ -267,14 +285,17 @@ function vMois(k){
 function vPoint(k){
  const al=alertsFor(k),p=plan(k);let h='<h1>Point</h1><div class="sec" style="margin-top:0">Alertes · écart avec tes habitudes</div>';
  if(!refKeys(k).length)h+='<div class="grp"><div class="row"><span class="sub">Pas de mois précédent pour comparer.</span></div></div>';
- else h+='<div class="grp">'+al.map(a=>'<div class="row"><div class="g"><b>'+esc(a.M.n)+'</b><span class="sub">'+eur0(a.val)+' · moyenne '+eur0(a.ref)+(a.pct!=null?' ('+(a.diff>=0?'+':'')+pct(a.pct)+')':'')+'</span></div>'+(a.alert?'<span class="bd r">'+(a.M.inv?'Baisse':'Hausse')+'</span>':'<span class="bd g">OK</span>')+'</div>').join('')+'</div><div class="note">Référence : moyenne des '+refKeys(k).length+' mois précédents. Alerte au-delà de '+pct(S.settings.seuil)+' et de '+S.settings.minEuro+' € d\'écart.</div>';
+ else h+='<div class="grp">'+al.map(a=>'<div class="row"><div class="g"><b>'+esc(a.M.n)+'</b><span class="sub">'+eur0(a.val)+' · moyenne '+eur0(a.ref)+(a.pct!=null?' ('+(a.diff>=0?'+':'')+pct(a.pct)+')':'')+'</span></div>'+(a.alert?'<span class="bd r">'+(a.M.inv?'Baisse':'Hausse')+'</span>':a.low?'<span class="bd b">'+(a.M.inv?'Au-dessus':'Anormalement bas')+'</span>':'<span class="bd g">Dans la moyenne</span>')+'</div>').join('')+'</div><div class="note">Référence : moyenne des '+refKeys(k).length+' mois précédents. Alerte au-delà de '+pct(S.settings.seuil)+' et de '+S.settings.minEuro+' € d\'écart. « Dans la moyenne » veut dire que le mois reste normal par rapport à tes habitudes. Pour le mois en cours, « anormalement bas » n\'apparaît qu\'à partir du 25.</div>';
+ const fc=fixedCheck(k);h+='<div class="sec">Charges fixes</div>';
+ if(!fc)h+='<div class="grp"><div class="row"><span class="sub">Aucune charge fixe retrouvée ce mois-ci. Règle-les dans Réglages.</span></div></div>';
+ else h+='<div class="grp">'+fc.map(x=>'<div class="row"><div class="g"><b>'+esc(x.f.label)+'</b><span class="sub">'+(x.s==='ok'?'Prévu '+eur(x.f.amount):x.s==='diff'?eur(x.e.amount)+' au lieu de '+eur(x.f.amount):x.s==='miss'?'Prévu '+eur(x.f.amount)+', pas passée ce mois-ci':'Prévu '+eur(x.f.amount)+', pas encore passée')+'</span></div><span class="bd '+(x.s==='ok'?'g':x.s==='wait'?'n':'r')+'">'+(x.s==='ok'?'Identique':x.s==='diff'?'Différent':x.s==='miss'?'Manquante':'À venir')+'</span></div>').join('')+'</div><div class="note">Une charge fixe a le même montant chaque mois : tu es prévenu si elle change ou n\'arrive pas.</div>';
  h+='<div class="sec">Plan d\'épargne</div>';
  if(!p)h+='<div class="grp"><div class="row"><span class="sub">Disponible dès qu\'il y a un mois précédent.</span></div></div>';
  else{
   const adv=p.budget<0?'Tes charges fixes et ton objectif dépassent ton revenu de référence : baisse l\'objectif ou les charges.':p.marge<0?'Tu as dépassé ton budget de '+fmt(-p.marge,0)+' : évite les extras jusqu\'à la fin du mois.':'Tu peux encore dépenser '+fmt(p.marge,0)+' en courses et extras ce mois-ci, tout en mettant '+fmt(p.obj,0)+' de côté.';
   const R=(l,v,c,s)=>'<div class="row"><div class="g"><span>'+l+'</span>'+(s?'<span class="sub">'+s+'</span>':'')+'</div><b class="v '+(c||'')+'">'+v+'</b></div>';
   h+='<div class="grp"><div class="row"><b>'+esc(adv)+'</b></div></div><div class="grp">'+
-   R('Revenu régulier de référence',eur0(p.rev))+R('Charges fixes de référence',eur0(p.fixed))+R('Objectif d\'épargne ('+pct(S.settings.objectif)+')',eur0(p.obj))+R('Budget maximum courses et autres',eur0(p.budget))+
+   R('Revenu régulier de référence',eur0(p.rev))+R('Charges fixes',eur0(p.fixed))+R('Objectif d\'épargne ('+pct(S.settings.objectif)+')',eur0(p.obj))+R('Budget maximum dépenses variables',eur0(p.budget))+
    R('Déjà dépensé ce mois',eur0(p.spent))+R('Marge restante',eur0(p.marge),p.marge<0?'neg':'pos')+R('Épargne maximale théorique',eur0(p.max),'','Si tu dépenses comme ton meilleur mois récent')+R('Épargne nette moyenne réelle',eur0(p.avgNet))+'</div>';
  }
  return h;
@@ -313,9 +334,9 @@ function vRegl(){
  '<div class="row"><div class="g"><span>Icônes de catégories en couleur</span></div><span class="v">'+sw('catColor',u.catColor)+'</span></div>'+
  '<div class="row"><div class="g"><span>Masquer les montants</span><span class="sub">Floute les chiffres (bouton œil en haut)</span></div><span class="v">'+sw('priv',u.priv)+'</span></div></div>'+
  '<div class="sec">Alertes et objectif</div><div class="grp">'+F('Seuil d\'alerte (%)','seuil',Math.round(s.seuil*100),'decimal')+F('Écart minimum (€)','minEuro',s.minEuro,'decimal')+F('Mois de référence','nbRef',s.nbRef,'numeric')+F('Objectif d\'épargne (%)','objectif',Math.round(s.objectif*100),'decimal')+'</div>'+
- '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Modèle repris à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
+ '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Même montant chaque mois, reprises à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.1</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.2.1</div>';
  return h;
 }
 
@@ -385,7 +406,7 @@ function importFile(){
     const txt=(await new Response(f).text()).replace(/^\uFEFF/,''),d=JSON.parse(txt);
     if(!d||!d.months||typeof d.months!=='object')throw new Error('structure inconnue');
     if(keys().length&&!confirm('Remplacer les données actuelles par ce fichier ?')){impInp.value='';return;}
-    Object.values(d.months).forEach(m=>{delete m._xl;});const ui=S.ui;S=Object.assign({},DEF,d,{settings:Object.assign({},DEF.settings,d.settings),ui:Object.assign({},UI0,d.ui||ui)});S.sel=null;tab='mois';save();render();toast(keys().length+' mois importés');
+    Object.values(d.months).forEach(m=>{delete m._xl;});const ui=S.ui;S=Object.assign({},DEF,d,{settings:Object.assign({},DEF.settings,d.settings),ui:Object.assign({},UI0,d.ui||ui)});tab='mois';save();render();toast(keys().length+' mois importés');
    }catch(e){toast('Import impossible : '+(e&&e.message?e.message:'fichier non valide'));}
    impInp.value='';
   });
