@@ -143,14 +143,17 @@ const CATS=[
  {id:'conso',n:'Courses & consommables',i:'cart',c:'#30d158'},{id:'abos',n:'Abonnements & récurrents',i:'repeat',c:'#bf5af2'},
  {id:'autres',n:'Autres dépenses',i:'wallet',c:'#ff375f'},{id:'echelonne',n:'Paiements en plusieurs fois',i:'card',c:'#0a84ff'},{id:'epargne',n:'Mis de côté (épargne)',i:'cash',c:'#34c759'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const NAME0=CATS.map(c=>c.n),RL0={salaire:'Salaire',prime:'Prime d\'activité',apl:'APL',avance:'Avance sur salaire',recu:'Argent reçu',retrait:'Prélevé sur l\'épargne'};
 const SPEND=CATS.filter(c=>c.id!=='epargne').map(c=>c.id);
 const FIXED=['assurance','maison','free','voiture','impot','entreprise','abos','echelonne'];
 const METRICS=[{id:'reg',n:'Revenu régulier (salaire + prime + APL)',inv:true},...SPEND.map(id=>({id,n:CAT[id].n})),{id:'total',n:'Total des dépenses'}];
+const rl=id=>((S.settings.names||{})['rev_'+id])||RL0[id];
+function applyNames(){const nm=S.settings.names||{};CATS.forEach((c,i)=>{c.n=nm[c.id]||NAME0[i];});METRICS.forEach(m=>{if(CAT[m.id])m.n=CAT[m.id].n;});}
 const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const AB=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
 const ACC=[['Bleu','#0a84ff'],['Indigo','#5e5ce6'],['Violet','#bf5af2'],['Rose','#ff375f'],['Rouge','#ff453a'],['Orange','#ff9f0a'],['Vert','#30d158'],['Graphite','#8e8e93']];
 const UI0={theme:'dark',accent:'#0a84ff',size:'m',dense:false,cents:true,priv:false,catColor:true};
-const DEF={v:1,settings:{seuil:.3,minEuro:30,nbRef:3,objectif:.15,fixes:[],revFixes:{salaire:0,prime:0,apl:0,avance:0,recu:0,retrait:0}},months:{},sel:null,ui:UI0};
+const DEF={v:1,settings:{seuil:.3,minEuro:30,nbRef:3,objectif:.15,fixes:[],names:{},revFixes:{salaire:0,prime:0,apl:0,avance:0,recu:0,retrait:0}},months:{},sel:null,ui:UI0};
 let S=load(),tab='mois',open={autres:true};
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.months)return Object.assign({},DEF,s,{settings:Object.assign({},DEF.settings,s.settings),ui:Object.assign({},UI0,s.ui)});}catch(e){}return JSON.parse(JSON.stringify(DEF));}
@@ -241,7 +244,7 @@ const seg=(name,opts,cur)=>'<div class="seg" data-seg="'+name+'">'+opts.map(o=>'
 const sw=(name,on)=>'<button class="sw '+(on?'on':'')+'" data-tg="'+name+'" role="switch" aria-checked="'+!!on+'"><i></i></button>';
 
 function render(){
- applyUI();
+ applyNames();applyUI();
  const k=curKey();
  const T=[['mois','cal','Mois'],['point','bell','Point'],['histo','chart','Historique'],['rev','wallet','Revolut'],['regl','sliders','Réglages']];
  $('#tabs').innerHTML=T.map(t=>'<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+ic(t[1])+t[2]+'</button>').join('');
@@ -271,7 +274,7 @@ function vMois(k){
  else if(refKeys(k).length||fc.length)h+='<div class="grp"><div class="row"><span>Tout est dans la moyenne</span><span class="bd g v">OK</span></div></div>';
  if(lw.length)h+='<div class="grp"><div class="row tap" data-a="goto-point"><div class="g"><b>Anormalement bas</b><span class="sub">'+lw.map(x=>esc(x.M.n.split(' (')[0])).join(' · ')+'</span></div><span class="bd b">Sous ta moyenne</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>';
  const blank=st.revenus===0;
- h+='<div class="grp"><div class="row tap" data-a="rev"><div class="g"><b>Revenus du mois</b><span class="sub">'+(blank?'À renseigner : salaire, prime, APL…':'Salaire '+eur0(m.rev.salaire)+' · Prime '+eur0(m.rev.prime)+(m.rev.apl?' · APL '+eur0(m.rev.apl):''))+'</span></div><span class="v">'+eur(st.revenus)+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>';
+ h+='<div class="grp"><div class="row tap" data-a="rev"><div class="g"><b>Revenus du mois</b><span class="sub">'+(blank?'À renseigner : salaire, prime, APL…':rl('salaire')+' '+eur0(m.rev.salaire)+' · '+rl('prime')+' '+eur0(m.rev.prime)+(m.rev.apl?' · '+rl('apl')+' '+eur0(m.rev.apl):''))+'</span></div><span class="v">'+eur(st.revenus)+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>';
  h+='<div class="sec">Dépenses par catégorie</div>';
  CATS.forEach(c=>{
   const es=m.entries.filter(e=>e.cat===c.id),t=sum(es.map(e=>e.amount));if(!es.length)return;
@@ -363,9 +366,10 @@ function vRegl(){
  '<div class="row"><div class="g"><span>Masquer les montants</span><span class="sub">Floute les chiffres (bouton œil en haut)</span></div><span class="v">'+sw('priv',u.priv)+'</span></div></div>'+
  '<div class="sec">Alertes et objectif</div><div class="grp">'+F('Seuil d\'alerte (%)','seuil',Math.round(s.seuil*100),'decimal')+F('Écart minimum (€)','minEuro',s.minEuro,'decimal')+F('Mois de référence','nbRef',s.nbRef,'numeric')+F('Objectif d\'épargne (%)','objectif',Math.round(s.objectif*100),'decimal')+'</div>'+
  '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Même montant chaque mois, reprises à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
+  '<div class="row tap" data-a="names"><div class="g"><span>Renommer</span><span class="sub">Catégories et lignes de revenus</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(Object.values(revFx())))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.7</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.8</div>';
  return h;
 }
 
@@ -415,22 +419,28 @@ function entrySheet(target,id){
 function reopenFixed(){document.querySelectorAll('.shade').forEach(x=>x.remove());fixedSheet();}
 function fixedSheet(){
  const f=S.settings.fixes;
- const body='<div class="grp">'+(f.length?f.map(e=>'<div class="row ic tap" data-id="'+e.id+'">'+tile(e.cat)+'<span class="g"><span>'+esc(e.label)+'</span></span><span class="v">'+eur(e.amount)+'</span></div>').join(''):'<div class="row"><span class="sub">Aucune</span></div>')+'</div><div class="note">Ces lignes sont copiées dans chaque nouveau mois. Touche une ligne pour la modifier.</div>';
+ const body='<div class="grp">'+(f.length?f.map(e=>'<div class="row ic tap" data-id="'+e.id+'">'+tile(e.cat)+'<span class="g"><span>'+esc(e.label)+'</span></span><span class="v">'+eur(e.amount)+'</span></div>').join(''):'<div class="row"><span class="sub">Aucune</span></div>')+'</div><div class="note">Ces lignes sont copiées dans chaque nouveau mois. Touche une ligne pour la renommer ou la modifier.</div>';
  sheet('Charges fixes','Ajouter',body,sh=>{
   sh.querySelector('[data-ok]').onclick=()=>entrySheet('tpl',null);
   sh.querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>entrySheet('tpl',r.dataset.id));
  },'Fermer');
 }
 const revFx=()=>Object.assign({salaire:0,prime:0,apl:0,avance:0,recu:0,retrait:0},S.settings.revFixes);
+function namesSheet(){
+ const nm=S.settings.names||{},f=(id,l,def)=>'<div class="row"><span class="lab">'+esc(def)+'</span><input class="f" type="text" data-nm="'+id+'" placeholder="'+esc(def)+'" value="'+esc(nm[id]||'')+'"></div>';
+ sheet('Renommer','Enregistrer','<div class="sec" style="margin-top:0">Catégories</div><div class="grp">'+CATS.map((c,i)=>f(c.id,c.n,NAME0[i])).join('')+'</div><div class="sec">Revenus</div><div class="grp">'+Object.keys(RL0).map(id=>f('rev_'+id,'',RL0[id])).join('')+'</div><div class="note">Laisse vide pour garder le nom d\'origine. Les charges fixes se renomment en touchant la ligne, dans Charges fixes.</div>',sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>{const o={};sh.querySelectorAll('[data-nm]').forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.nm]=v;});S.settings.names=o;save();sh.remove();render();toast('Enregistré');};
+ });
+}
 function revFixSheet(){
  const r=revFx(),f=(id,l)=>'<div class="row"><span class="lab">'+l+'</span><input class="f" type="text" inputmode="decimal" data-rf="'+id+'" placeholder="0,00 €" value="'+(r[id]?String(r[id]).replace('.',','):'')+'"></div>';
- sheet('Revenus récurrents','Enregistrer','<div class="grp">'+f('salaire','Salaire')+f('prime','Prime d\'activité')+f('apl','APL')+f('avance','Avance sur salaire')+f('recu','Argent reçu')+f('retrait','Prélevé sur l\'épargne')+'</div><div class="note">Ces montants sont repris automatiquement quand tu crées un nouveau mois. Tu peux ensuite les corriger dans le mois. Laisse vide ce qui n\'est pas régulier.</div>',sh=>{
+ sheet('Revenus récurrents','Enregistrer','<div class="grp">'+Object.keys(RL0).map(id=>f(id,rl(id))).join('')+'</div><div class="note">Ces montants sont repris automatiquement quand tu crées un nouveau mois. Tu peux ensuite les corriger dans le mois. Laisse vide ce qui n\'est pas régulier.</div>',sh=>{
   sh.querySelector('[data-ok]').onclick=()=>{const o={};sh.querySelectorAll('[data-rf]').forEach(i=>{o[i.dataset.rf]=Math.round(num(i.value)*100)/100;});S.settings.revFixes=o;save();sh.remove();render();toast('Enregistré');};
  });
 }
 function revSheet(k){
  const m=S.months[k],r=m.rev,f=(id,l,v)=>'<div class="row"><span class="lab">'+l+'</span><input class="f" type="text" inputmode="decimal" data-r="'+id+'" placeholder="0,00 €" value="'+(v?String(v).replace('.',','):'')+'"></div>';
- sheet('Revenus','Enregistrer','<div class="grp">'+f('salaire','Salaire',r.salaire)+f('prime','Prime d\'activité',r.prime)+f('apl','APL',r.apl)+f('avance','Avance sur salaire',r.avance)+f('recu','Argent reçu',r.recu)+f('retrait','Prélevé sur l\'épargne',r.retrait)+'</div>'+
+ sheet('Revenus','Enregistrer','<div class="grp">'+Object.keys(RL0).map(id=>f(id,rl(id),r[id])).join('')+'</div>'+
   '<div class="sec" style="margin-top:.8rem">Report</div><div class="grp">'+f('report','Négatif du mois précédent',m.report)+'</div><div class="note">Rempli automatiquement à la création du mois : le déficit du mois d\'avant.</div>',sh=>{
   sh.querySelector('[data-ok]').onclick=()=>{sh.querySelectorAll('[data-r]').forEach(i=>{const id=i.dataset.r,v=num(i.value);if(id==='report')m.report=v;else m.rev[id]=v;});save();sh.remove();render();toast('Enregistré');};
  });
@@ -479,6 +489,7 @@ document.addEventListener('click',e=>{
  else if(a==='edit')entrySheet(k,t.dataset.id);
  else if(a==='fixes')fixedSheet();
  else if(a==='revfix')revFixSheet();
+ else if(a==='names')namesSheet();
  else if(a==='rev')revSheet(k);
  else if(a==='goto-point'){tab='point';render();scrollTo(0,0);}
  else if(a==='newmonth')newMonth();
