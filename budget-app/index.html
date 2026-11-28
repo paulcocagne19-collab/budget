@@ -425,7 +425,7 @@ function investSheet(id){
   const d=sh.querySelector('#iv-del');if(d)d.onclick=()=>{if(ex.eid&&S.months[ex.k]){S.months[ex.k].entries=S.months[ex.k].entries.filter(e=>e.id!==ex.eid);}S.invest=S.invest.filter(x=>x!==ex);save();sh.remove();render();toast('Supprimé');};
  });
 }
-const COINS=[['bitcoin','Bitcoin (BTC)'],['ethereum','Ethereum (ETH)'],['solana','Solana (SOL)'],['ripple','XRP'],['cardano','Cardano (ADA)'],['dogecoin','Dogecoin (DOGE)'],['litecoin','Litecoin (LTC)'],['polkadot','Polkadot (DOT)'],['chainlink','Chainlink (LINK)'],['binancecoin','BNB'],['tether','Tether (USDT)']];
+const COINS=[['bitcoin','Bitcoin (BTC)'],['ethereum','Ethereum (ETH)'],['solana','Solana (SOL)'],['ripple','XRP'],['cardano','Cardano (ADA)'],['dogecoin','Dogecoin (DOGE)'],['litecoin','Litecoin (LTC)'],['polkadot','Polkadot (DOT)'],['chainlink','Chainlink (LINK)'],['binancecoin','BNB'],['tether','Tether (USDT)'],['pepe','Pepe (PEPE)'],['zkpass','zkPass (ZKP)']];
 function invTr(x){return !!((x.coin&&x.qty&&S.prices&&S.prices.p&&S.prices.p[x.coin]!=null)||(x.cur!=null&&x.cur!==''));}
 function invVal(x){
  if(x.coin&&x.qty&&S.prices&&S.prices.p&&S.prices.p[x.coin]!=null)return x.qty*S.prices.p[x.coin];
@@ -540,7 +540,7 @@ function vRegl(){
   '<div class="row tap" data-a="names"><div class="g"><span>Renommer</span><span class="sub">Catégories et lignes de revenus</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(Object.values(revFx())))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.12</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.13</div>';
  return h;
 }
 
