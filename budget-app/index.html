@@ -119,6 +119,7 @@ main>*{animation:up .4s cubic-bezier(.2,.9,.3,1) both}
 @keyframes sl{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fd{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:700px){.tabs{left:50%;right:auto;width:32rem;transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -138,7 +139,7 @@ const P={
  eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0112 6c6 0 10 6 10 6a17 17 0 01-3 3.6M6.5 7.6C3.9 9.3 2 12 2 12s4 7 10 7c1.4 0 2.7-.4 3.9-.9',check:'M5 12.5l4.5 4.5L19 7',x:'M6 6l12 12M18 6L6 18'};
 const ic=(n,s)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'+(s?' width="'+s+'" height="'+s+'"':'')+'><path d="'+P[n]+'"/></svg>';
 const CATS=[
- {id:'assurance',n:'Assurance',i:'shield',c:'#5e5ce6'},{id:'maison',n:'Maison (loyer − APL)',i:'home',c:'#ff9f0a'},{id:'free',n:'Free (tél. / internet)',i:'phone',c:'#30b0c7'},
+ {id:'assurance',n:'Assurance',i:'shield',c:'#5e5ce6'},{id:'maison',n:'Maison (loyer)',i:'home',c:'#ff9f0a'},{id:'free',n:'Free (tél. / internet)',i:'phone',c:'#30b0c7'},
  {id:'voiture',n:'Voiture',i:'car',c:'#ff453a'},{id:'impot',n:'Impôt',i:'doc',c:'#8e8e93'},{id:'entreprise',n:'Entreprise',i:'case',c:'#a2845e'},
  {id:'conso',n:'Courses & consommables',i:'cart',c:'#30d158'},{id:'abos',n:'Abonnements & récurrents',i:'repeat',c:'#bf5af2'},
  {id:'autres',n:'Autres dépenses',i:'wallet',c:'#ff375f'},{id:'echelonne',n:'Paiements en plusieurs fois',i:'card',c:'#0a84ff'},{id:'epargne',n:'Mis de côté (épargne)',i:'cash',c:'#34c759'}];
@@ -369,7 +370,7 @@ function vRegl(){
   '<div class="row tap" data-a="names"><div class="g"><span>Renommer</span><span class="sub">Catégories et lignes de revenus</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(Object.values(revFx())))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.8</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.9</div>';
  return h;
 }
 
