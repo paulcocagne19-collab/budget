@@ -315,7 +315,7 @@ function vRegl(){
  '<div class="sec">Alertes et objectif</div><div class="grp">'+F('Seuil d\'alerte (%)','seuil',Math.round(s.seuil*100),'decimal')+F('Écart minimum (€)','minEuro',s.minEuro,'decimal')+F('Mois de référence','nbRef',s.nbRef,'numeric')+F('Objectif d\'épargne (%)','objectif',Math.round(s.objectif*100),'decimal')+'</div>'+
  '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Modèle repris à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.1</div>';
  return h;
 }
 
@@ -375,12 +375,22 @@ function download(){
  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Sauvegarde budget'}).catch(()=>{});return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
+let impInp=null;
 function importFile(){
- const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
- inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!d.months)throw 0;
-  if(keys().length&&!confirm('Remplacer les données actuelles par ce fichier ?'))return;
-  Object.values(d.months).forEach(m=>{delete m._xl;});const ui=S.ui;S=Object.assign({},DEF,d,{settings:Object.assign({},DEF.settings,d.settings),ui:Object.assign({},UI0,d.ui||ui)});save();render();toast('Données importées');}catch(e){toast('Fichier non valide');}};rd.readAsText(f);};
- inp.click();
+ if(!impInp){
+  impInp=document.createElement('input');impInp.type='file';impInp.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(impInp);
+  impInp.addEventListener('change',async()=>{
+   const f=impInp.files&&impInp.files[0];if(!f)return;
+   try{
+    const txt=(await new Response(f).text()).replace(/^\uFEFF/,''),d=JSON.parse(txt);
+    if(!d||!d.months||typeof d.months!=='object')throw new Error('structure inconnue');
+    if(keys().length&&!confirm('Remplacer les données actuelles par ce fichier ?')){impInp.value='';return;}
+    Object.values(d.months).forEach(m=>{delete m._xl;});const ui=S.ui;S=Object.assign({},DEF,d,{settings:Object.assign({},DEF.settings,d.settings),ui:Object.assign({},UI0,d.ui||ui)});S.sel=null;tab='mois';save();render();toast(keys().length+' mois importés');
+   }catch(e){toast('Import impossible : '+(e&&e.message?e.message:'fichier non valide'));}
+   impInp.value='';
+  });
+ }
+ impInp.click();
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab],[data-a],[data-seg] button,[data-tg],[data-sw]');if(!t||t.closest('.shade'))return;
