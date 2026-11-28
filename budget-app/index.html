@@ -72,6 +72,7 @@ input.f,select.f{width:100%;border:0;background:transparent;font-size:1rem;text-
 .note{font-size:.8125rem;color:var(--tx2);margin:.4rem .9rem 0}
 .mx{max-height:48vh;overflow:auto}
 .bd.b{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+input.f.l{text-align:left}input.f.r{width:6.5rem;flex:none}
 
 /* ===== v3 : Revolut x Apple ===== */
 :root{--bg:#f2f3f7;--card:#fff;--sep:rgba(60,60,67,.12)}
@@ -134,7 +135,7 @@ const P={
  cart:'M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01',repeat:'M17 2l3 3-3 3M20 5H8a4 4 0 00-4 4v1M7 22l-3-3 3-3M4 19h12a4 4 0 004-4v-1',wallet:'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7l2-3h12M16 14h2',
  card:'M3 6h18v12H3zM3 10h18M7 15h3',cash:'M3 8h18v8H3zM12 10a2 2 0 100 4 2 2 0 000-4z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',bell:'M6 16v-5a6 6 0 1112 0v5l2 2H4zM10 20a2 2 0 004 0',
  chart:'M5 20V10M12 20V4M19 20v-7',sliders:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4',plus:'M12 5v14M5 12h14',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',
- eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0112 6c6 0 10 6 10 6a17 17 0 01-3 3.6M6.5 7.6C3.9 9.3 2 12 2 12s4 7 10 7c1.4 0 2.7-.4 3.9-.9',check:'M5 12.5l4.5 4.5L19 7'};
+ eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0112 6c6 0 10 6 10 6a17 17 0 01-3 3.6M6.5 7.6C3.9 9.3 2 12 2 12s4 7 10 7c1.4 0 2.7-.4 3.9-.9',check:'M5 12.5l4.5 4.5L19 7',x:'M6 6l12 12M18 6L6 18'};
 const ic=(n,s)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'+(s?' width="'+s+'" height="'+s+'"':'')+'><path d="'+P[n]+'"/></svg>';
 const CATS=[
  {id:'assurance',n:'Assurance',i:'shield',c:'#5e5ce6'},{id:'maison',n:'Maison (loyer − APL)',i:'home',c:'#ff9f0a'},{id:'free',n:'Free (tél. / internet)',i:'phone',c:'#30b0c7'},
@@ -162,6 +163,7 @@ const eur=n=>'<span class="amt">'+fmt(n,S.ui.cents?2:0)+'</span>';
 const eur0=n=>'<span class="amt">'+fmt(n,0)+'</span>';
 const pct=n=>Math.round(n*100)+' %';
 const rid=()=>Math.random().toString(36).slice(2,8);
+const cp=e=>Object.assign(JSON.parse(JSON.stringify(e)),{id:rid()});
 const keys=()=>Object.keys(S.months).sort();
 const kLabel=k=>{const p=k.split('-');return MN[+p[1]-1]+' '+p[0];};
 const kShort=k=>{const p=k.split('-');return AB[+p[1]-1]+' '+p[0].slice(2);};
@@ -274,7 +276,7 @@ function vMois(k){
   const es=m.entries.filter(e=>e.cat===c.id),t=sum(es.map(e=>e.amount));if(!es.length)return;
   const o=open[c.id];
   h+='<div class="grp"><div class="row ic tap" data-a="tg" data-c="'+c.id+'">'+tile(c.id)+'<div class="g"><b>'+esc(c.n)+'</b><span class="sub">'+es.length+' ligne'+(es.length>1?'s':'')+'</span></div><span class="v">'+eur(t)+'</span>'+ic(o?'left':'right').replace('<svg','<svg class="chev" style="'+(o?'transform:rotate(-90deg)':'')+'"')+'</div>'+
-   (o?es.map(e=>'<div class="row tap" data-a="edit" data-id="'+e.id+'"><span class="g"><span>'+esc(e.label)+'</span></span><span class="v '+(e.amount<0?'pos':'')+'">'+eur(e.amount)+'</span></div>').join(''):'')+'</div>';
+   (o?es.map(e=>'<div class="row tap" data-a="edit" data-id="'+e.id+'"><span class="g"><span>'+esc(e.label)+'</span>'+(e.sub&&e.sub.length?'<span class="sub">'+e.sub.length+' lignes de détail</span>':'')+'</span><span class="v '+(e.amount<0?'pos':'')+'">'+eur(e.amount)+'</span></div>').join(''):'')+'</div>';
  });
  if(!m.entries.length)h+='<div class="grp"><div class="row"><span class="sub">Aucune dépense. Utilise le bouton + en haut à droite.</span></div></div>';
  if(last)h+='<button class="btn pl" data-a="newmonth">Créer '+kLabel(nextKey(k))+'</button><div class="note">Reprend tes charges fixes (Réglages) et calcule le report automatiquement.</div>';
@@ -336,7 +338,7 @@ function vRegl(){
  '<div class="sec">Alertes et objectif</div><div class="grp">'+F('Seuil d\'alerte (%)','seuil',Math.round(s.seuil*100),'decimal')+F('Écart minimum (€)','minEuro',s.minEuro,'decimal')+F('Mois de référence','nbRef',s.nbRef,'numeric')+F('Objectif d\'épargne (%)','objectif',Math.round(s.objectif*100),'decimal')+'</div>'+
  '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Même montant chaque mois, reprises à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.2.1</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.3</div>';
  return h;
 }
 
@@ -350,20 +352,35 @@ function labelHints(){const m={};keys().forEach(k=>S.months[k].entries.forEach(e
 function entrySheet(target,id){
  const list=target==='tpl'?S.settings.fixes:S.months[target].entries,ex=id?list.find(e=>e.id===id):null,hints=labelHints();
  let cat=ex?ex.cat:(target==='tpl'?'abos':'autres');const amt=ex?Math.abs(ex.amount):'',neg=ex&&ex.amount<0;
+ let subs=ex&&ex.sub?JSON.parse(JSON.stringify(ex.sub)):[];
  const cats=target==='tpl'?CATS.filter(c=>c.id!=='epargne'):CATS;
  const catRows=()=>cats.map(c=>'<div class="row ic tap" data-cat="'+c.id+'">'+tile(c.id)+'<span class="g"><span>'+esc(c.n)+'</span></span>'+(c.id===cat?ic('check').replace('<svg','<svg class="chk"'):'')+'</div>').join('');
- const body='<div class="grp"><div class="row"><span class="lab">Montant</span><input class="f" id="f-amt" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(amt===''?'':String(amt).replace('.',','))+'"></div>'+
+ const subRows=()=>subs.map((q,i)=>'<div class="row"><input class="f l" data-sl="'+i+'" type="text" placeholder="Libellé (obligatoire)" autocomplete="off" value="'+esc(q.label)+'"><input class="f r" data-sa="'+i+'" type="text" inputmode="decimal" placeholder="+ ou - 0,00" autocomplete="off" value="'+(q.amount===''||q.amount==null?'':String(q.amount).replace('.',','))+'"><button class="ib" data-sd="'+i+'" aria-label="Supprimer la ligne">'+ic('x')+'</button></div>').join('');
+ const body='<div class="grp"><div class="row"><span class="lab" id="f-alab">Montant</span><input class="f" id="f-amt" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" value="'+(amt===''?'':String(amt).replace('.',','))+'"></div>'+
   '<div class="row"><span class="lab">Libellé</span><input class="f" id="f-lab" type="text" list="hints" placeholder="Ex. Boulangerie" autocomplete="off" value="'+esc(ex?ex.label:'')+'"><datalist id="hints">'+Object.keys(hints).map(l=>'<option value="'+esc(l)+'">').join('')+'</datalist></div>'+
-  '<div class="row"><div class="g"><span>Remboursement ou entrée d\'argent</span><span class="sub">Enregistre le montant en négatif</span></div>'+sw('neg',neg)+'</div></div>'+
+  '<div class="row" id="f-negrow"><div class="g"><span>Remboursement ou entrée d\'argent</span><span class="sub">Enregistre le montant en négatif</span></div>'+sw('neg',neg)+'</div></div>'+
+  '<div class="sec" style="margin-top:.8rem">Détail du montant</div><div class="grp" id="f-subs">'+subRows()+'</div><button class="btn pl" id="f-addsub">Ajouter une ligne de détail</button><div class="note" id="f-subnote"></div>'+
   '<div class="sec" style="margin-top:.8rem">Catégorie</div><div class="grp mx" id="f-cats">'+catRows()+'</div>'+(ex?'<button class="btn dg" id="f-del">Supprimer</button>':'');
  sheet(ex?'Modifier':(target==='tpl'?'Charge fixe':'Dépense'),ex?'Enregistrer':'Ajouter',body,sh=>{
   const a=sh.querySelector('#f-amt'),lab=sh.querySelector('#f-lab'),sg=sh.querySelector('[data-tg=neg]');let isNeg=!!neg;if(!ex)setTimeout(()=>a.focus(),60);
+  const sync=()=>{sh.querySelectorAll('[data-sl]').forEach(i=>{subs[+i.dataset.sl].label=i.value;});sh.querySelectorAll('[data-sa]').forEach(i=>{subs[+i.dataset.sa].amount=i.value;});};
+  const tot=()=>Math.round(sum(subs.map(q=>num(q.amount)))*100)/100;
+  const mode=()=>{const has=subs.length>0;a.disabled=has;sh.querySelector('#f-negrow').style.display=has?'none':'';sh.querySelector('#f-alab').textContent=has?'Total (calculé)':'Montant';
+   if(has)a.value=tot().toFixed(2).replace('.',',');
+   sh.querySelector('#f-subnote').textContent=has?'Le montant est la somme des lignes : un + ajoute, un - enlève (ex. une remise).':'Facultatif : décompose le montant en plusieurs lignes pour voir d où il vient.';};
+  mode();
   sg.onclick=e=>{e.stopPropagation();isNeg=!isNeg;sg.classList.toggle('on',isNeg);};
   sh.querySelector('#f-cats').onclick=e=>{const r=e.target.closest('[data-cat]');if(!r)return;cat=r.dataset.cat;sh.querySelector('#f-cats').innerHTML=catRows();};
+  sh.querySelector('#f-addsub').onclick=()=>{sync();subs.push({id:rid(),label:'',amount:''});sh.querySelector('#f-subs').innerHTML=subRows();mode();const l=sh.querySelectorAll('[data-sl]');l[l.length-1].focus();};
+  sh.querySelector('#f-subs').onclick=e=>{const d=e.target.closest('[data-sd]');if(!d)return;sync();subs.splice(+d.dataset.sd,1);sh.querySelector('#f-subs').innerHTML=subRows();mode();};
+  sh.addEventListener('input',e=>{if(e.target.matches('[data-sa],[data-sl]')){sync();mode();}});
   lab.addEventListener('change',()=>{const c=hints[lab.value.trim()];if(c&&!ex&&cats.some(x=>x.id===c)){cat=c;sh.querySelector('#f-cats').innerHTML=catRows();}});
   sh.querySelector('[data-ok]').onclick=()=>{
-   let v=Math.abs(num(a.value));if(!v){toast('Entre un montant');return;}if(isNeg)v=-v;
-   const e={id:ex?ex.id:rid(),cat,label:lab.value.trim()||'(sans nom)',amount:Math.round(v*100)/100};
+   sync();const bad=subs.findIndex(q=>num(q.amount)!==0&&!String(q.label).trim());
+   if(bad>=0){toast('Chaque ligne de détail a besoin d un libellé');const l=sh.querySelectorAll('[data-sl]')[bad];if(l)l.focus();return;}
+   const clean=subs.filter(q=>num(q.amount)!==0).map(q=>({id:q.id||rid(),label:String(q.label).trim(),amount:Math.round(num(q.amount)*100)/100}));
+   let v;if(clean.length)v=Math.round(sum(clean.map(q=>q.amount))*100)/100;else{v=Math.abs(num(a.value));if(!v){toast('Entre un montant');return;}if(isNeg)v=-v;}
+   const e={id:ex?ex.id:rid(),cat,label:lab.value.trim()||'(sans nom)',amount:Math.round(v*100)/100};if(clean.length)e.sub=clean;
    if(ex)list[list.indexOf(ex)]=e;else list.push(e);save();sh.remove();render();if(target==='tpl')reopenFixed();toast(ex?'Modifié':'Ajouté');};
   const d=sh.querySelector('#f-del');if(d)d.onclick=()=>{list.splice(list.indexOf(ex),1);save();sh.remove();render();if(target==='tpl')reopenFixed();toast('Supprimé');};
  });
@@ -388,7 +405,7 @@ function revSheet(k){
 /* ---------- actions ---------- */
 function newMonth(){
  const ks=keys(),last=ks[ks.length-1],k=nextKey(last),prev=stats(S.months[last]);
- S.months[k]={rev:{salaire:0,prime:0,avance:0,recu:0,retrait:0},report:Math.max(0,Math.round(-prev.reste*100)/100),entries:S.settings.fixes.map(e=>Object.assign({},e,{id:rid()}))};
+ S.months[k]={rev:{salaire:0,prime:0,avance:0,recu:0,retrait:0},report:Math.max(0,Math.round(-prev.reste*100)/100),entries:S.settings.fixes.map(cp)};
  S.sel=k;save();render();toast(kLabel(k)+' créé');
 }
 function download(){
@@ -434,7 +451,7 @@ document.addEventListener('click',e=>{
  else if(a==='export')download();
  else if(a==='import')importFile();
  else if(a==='reset-ui'){S.ui=Object.assign({},UI0);save();render();toast('Apparence réinitialisée');}
- else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:{salaire:0,prime:0,avance:0,recu:0,retrait:0},report:0,entries:S.settings.fixes.map(x=>Object.assign({},x,{id:rid()}))};S.sel=key;save();render();}
+ else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:{salaire:0,prime:0,avance:0,recu:0,retrait:0},report:0,entries:S.settings.fixes.map(cp)};S.sel=key;save();render();}
  else if(a==='wipe'){if(confirm('Effacer toutes les données de ce téléphone ? (Pense à exporter avant)')&&confirm('Vraiment tout effacer ?')){S=JSON.parse(JSON.stringify(DEF));save();render();}}
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-color]')){S.ui.accent=e.target.value;applyUI();}});
