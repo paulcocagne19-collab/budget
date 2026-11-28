@@ -150,7 +150,7 @@ const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Se
 const AB=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
 const ACC=[['Bleu','#0a84ff'],['Indigo','#5e5ce6'],['Violet','#bf5af2'],['Rose','#ff375f'],['Rouge','#ff453a'],['Orange','#ff9f0a'],['Vert','#30d158'],['Graphite','#8e8e93']];
 const UI0={theme:'dark',accent:'#0a84ff',size:'m',dense:false,cents:true,priv:false,catColor:true};
-const DEF={v:1,settings:{seuil:.3,minEuro:30,nbRef:3,objectif:.15,fixes:[]},months:{},sel:null,ui:UI0};
+const DEF={v:1,settings:{seuil:.3,minEuro:30,nbRef:3,objectif:.15,fixes:[],revFixes:{salaire:0,prime:0,avance:0,recu:0,retrait:0}},months:{},sel:null,ui:UI0};
 let S=load(),tab='mois',open={autres:true};
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.months)return Object.assign({},DEF,s,{settings:Object.assign({},DEF.settings,s.settings),ui:Object.assign({},UI0,s.ui)});}catch(e){}return JSON.parse(JSON.stringify(DEF));}
@@ -281,6 +281,7 @@ function vMois(k){
  });
  if(!m.entries.length)h+='<div class="grp"><div class="row"><span class="sub">Aucune dépense. Utilise le bouton + en haut à droite.</span></div></div>';
  if(last)h+='<button class="btn pl" data-a="newmonth">Créer '+kLabel(nextKey(k))+'</button><div class="note">Reprend tes charges fixes (Réglages) et calcule le report automatiquement.</div>';
+ h+='<button class="btn dg" data-a="delmonth">Supprimer '+kLabel(k)+'</button>';
  return h;
 }
 
@@ -361,9 +362,10 @@ function vRegl(){
  '<div class="row"><div class="g"><span>Icônes de catégories en couleur</span></div><span class="v">'+sw('catColor',u.catColor)+'</span></div>'+
  '<div class="row"><div class="g"><span>Masquer les montants</span><span class="sub">Floute les chiffres (bouton œil en haut)</span></div><span class="v">'+sw('priv',u.priv)+'</span></div></div>'+
  '<div class="sec">Alertes et objectif</div><div class="grp">'+F('Seuil d\'alerte (%)','seuil',Math.round(s.seuil*100),'decimal')+F('Écart minimum (€)','minEuro',s.minEuro,'decimal')+F('Mois de référence','nbRef',s.nbRef,'numeric')+F('Objectif d\'épargne (%)','objectif',Math.round(s.objectif*100),'decimal')+'</div>'+
- '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Même montant chaque mois, reprises à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
+ '<div class="sec">Nouveau mois</div><div class="grp"><div class="row tap" data-a="fixes"><div class="g"><span>Charges fixes</span><span class="sub">Même montant chaque mois, reprises à la création d\'un mois</span></div><span class="v sub">'+s.fixes.length+' lignes</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
+  '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(Object.values(revFx())))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.4</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.6</div>';
  return h;
 }
 
@@ -419,6 +421,13 @@ function fixedSheet(){
   sh.querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>entrySheet('tpl',r.dataset.id));
  },'Fermer');
 }
+const revFx=()=>Object.assign({salaire:0,prime:0,avance:0,recu:0,retrait:0},S.settings.revFixes);
+function revFixSheet(){
+ const r=revFx(),f=(id,l)=>'<div class="row"><span class="lab">'+l+'</span><input class="f" type="text" inputmode="decimal" data-rf="'+id+'" placeholder="0,00 €" value="'+(r[id]?String(r[id]).replace('.',','):'')+'"></div>';
+ sheet('Revenus récurrents','Enregistrer','<div class="grp">'+f('salaire','Salaire')+f('prime','Prime d\'activité')+f('avance','Avance sur salaire')+f('recu','Argent reçu')+f('retrait','Prélevé sur l\'épargne')+'</div><div class="note">Ces montants sont repris automatiquement quand tu crées un nouveau mois. Tu peux ensuite les corriger dans le mois. Laisse vide ce qui n\'est pas régulier.</div>',sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>{const o={};sh.querySelectorAll('[data-rf]').forEach(i=>{o[i.dataset.rf]=Math.round(num(i.value)*100)/100;});S.settings.revFixes=o;save();sh.remove();render();toast('Enregistré');};
+ });
+}
 function revSheet(k){
  const m=S.months[k],r=m.rev,f=(id,l,v)=>'<div class="row"><span class="lab">'+l+'</span><input class="f" type="text" inputmode="decimal" data-r="'+id+'" placeholder="0,00 €" value="'+(v?String(v).replace('.',','):'')+'"></div>';
  sheet('Revenus','Enregistrer','<div class="grp">'+f('salaire','Salaire',r.salaire)+f('prime','Prime d\'activité',r.prime)+f('avance','Avance sur salaire',r.avance)+f('recu','Argent reçu',r.recu)+f('retrait','Prélevé sur l\'épargne',r.retrait)+'</div>'+
@@ -430,7 +439,7 @@ function revSheet(k){
 /* ---------- actions ---------- */
 function newMonth(){
  const ks=keys(),last=ks[ks.length-1],k=nextKey(last),prev=stats(S.months[last]);
- S.months[k]={rev:{salaire:0,prime:0,avance:0,recu:0,retrait:0},report:Math.max(0,Math.round(-prev.reste*100)/100),entries:S.settings.fixes.map(cp)};
+ S.months[k]={rev:revFx(),report:Math.max(0,Math.round(-prev.reste*100)/100),entries:S.settings.fixes.map(cp)};
  S.sel=k;save();render();toast(kLabel(k)+' créé');
 }
 function download(){
@@ -469,14 +478,16 @@ document.addEventListener('click',e=>{
  else if(a==='add')entrySheet(k,null);
  else if(a==='edit')entrySheet(k,t.dataset.id);
  else if(a==='fixes')fixedSheet();
+ else if(a==='revfix')revFixSheet();
  else if(a==='rev')revSheet(k);
  else if(a==='goto-point'){tab='point';render();scrollTo(0,0);}
  else if(a==='newmonth')newMonth();
+ else if(a==='delmonth'){if(confirm('Supprimer '+kLabel(k)+' et toutes ses dépenses ? Cette action est définitive.')){delete S.months[k];const r=keys();S.sel=r.length?r[r.length-1]:null;save();render();scrollTo(0,0);toast('Mois supprimé');}}
  else if(a==='open-month'){S.sel=t.dataset.k;tab='mois';save();render();scrollTo(0,0);}
  else if(a==='export')download();
  else if(a==='import')importFile();
  else if(a==='reset-ui'){S.ui=Object.assign({},UI0);save();render();toast('Apparence réinitialisée');}
- else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:{salaire:0,prime:0,avance:0,recu:0,retrait:0},report:0,entries:S.settings.fixes.map(cp)};S.sel=key;save();render();}
+ else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:revFx(),report:0,entries:S.settings.fixes.map(cp)};S.sel=key;save();render();}
  else if(a==='wipe'){if(confirm('Effacer toutes les données de ce téléphone ? (Pense à exporter avant)')&&confirm('Vraiment tout effacer ?')){S=JSON.parse(JSON.stringify(DEF));save();render();}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){const r=document.getElementById('qres');if(r)r.innerHTML=searchRes(e.target.value);return;}if(e.target.matches('[data-color]')){S.ui.accent=e.target.value;applyUI();}});
