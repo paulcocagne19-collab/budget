@@ -202,6 +202,17 @@ main>*{animation:up .4s cubic-bezier(.2,.9,.3,1) both}
 .fx-ring{position:fixed;z-index:9998;pointer-events:none;width:1rem;height:1rem;margin:-.5rem 0 0 -.5rem;border-radius:50%;border:2px solid var(--grn);animation:fxr .75s ease-out forwards}
 @keyframes fxr{to{transform:scale(7);opacity:0}}
 
+/* ===== v3.17 ===== */
+.lk{position:fixed;inset:0;z-index:100000;background:#050507 radial-gradient(circle at 80% 8%,rgba(88,96,255,.38),transparent 55%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;overflow:auto}
+.lk .lg{width:4.4rem;height:4.4rem;margin-bottom:.9rem}.lk h2{font-size:1.5rem;margin:.1rem 0 .3rem;letter-spacing:-.02em}.lk p{margin:0 0 1.3rem;opacity:.72;min-height:1.3em;font-size:.95rem;line-height:1.4}
+.lk .dots{display:flex;gap:1rem;margin-bottom:1.7rem}.lk .dots i{width:.95rem;height:.95rem;border-radius:50%;border:2px solid rgba(255,255,255,.55);transition:background .12s}.lk .dots i.on{background:#fff;border-color:#fff}.lk .dots.bad{animation:lks .4s}
+@keyframes lks{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.lk .keys{display:grid;grid-template-columns:repeat(3,4.6rem);gap:.9rem 1.4rem}.lk .keys button{width:4.6rem;height:4.6rem;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:1.7rem;font-weight:500;display:grid;place-items:center}.lk .keys button:active{background:rgba(255,255,255,.3)}.lk .keys .z{background:none}.lk .keys svg{width:1.7rem;height:1.7rem}
+.lk .lnk{margin-top:1.1rem;background:none;border:0;color:rgba(255,255,255,.78);font-size:.95rem;padding:.4rem .6rem}
+.lk .lk-x{position:absolute;top:max(1rem,env(safe-area-inset-top));right:1rem;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:.45rem .95rem}
+.lk .lk-i{width:100%;max-width:20rem;box-sizing:border-box;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:.9rem;padding:.9rem 1rem;font-size:1.05rem;margin-bottom:.9rem}
+.lk .lk-b{width:100%;max-width:20rem;border:0;background:#fff;color:#111;font-weight:700;font-size:1.02rem;border-radius:999px;padding:.95rem;margin-bottom:.7rem}.lk .lk-b.red{background:#ff453a;color:#fff}.lk .lk-b:disabled{opacity:.5}
+
 </style>
 </head>
 <body>
@@ -213,6 +224,7 @@ main>*{animation:up .4s cubic-bezier(.2,.9,.3,1) both}
 'use strict';
 const KEY='budget_v1';
 const P={
+ cloud:'M7 18a4 4 0 01-.5-7.97A5.5 5.5 0 0117 8.5a4.5 4.5 0 01.5 9.5zM12 11v6M9.5 13.5L12 11l2.5 2.5',backspace:'M21 5H9l-6 7 6 7h12zM14 9l4 6M18 9l-4 6',
  share:'M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1',addbox:'M4 4h16v16H4zM12 8v8M8 12h8',book:'M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z',tabs:'M8 8V5h11v11h-3M5 8h11v11H5z',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',copy:'M9 9h11v11H9zM5 15V4h11',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
  shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',home:'M3 11l9-8 9 8M5 10v10h14V10',phone:'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',
  car:'M5 16v-4l2-5h10l2 5v4M3 16h18M7.5 16v2.5M16.5 16v2.5M7 12h10',doc:'M7 3h10v18l-2-1.5-2 1.5-2-1.5L9 21l-2-1.5zM10 8h4M10 12h4',case:'M4 8h16v11H4zM9 8V6h6v2M4 13h16',
@@ -252,7 +264,7 @@ snap('ouverture');
 let S=load(),tab='mois',open={autres:true};
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.months)return Object.assign({},DEF,s,{settings:Object.assign({},DEF.settings,s.settings),ui:Object.assign({},UI0,s.ui)});}catch(e){}return JSON.parse(JSON.stringify(DEF));}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(Date.now()-(+localStorage.getItem(BK+'t')||0)>1200000)snap('auto');}catch(e){toast('Enregistrement impossible (stockage bloqué)');}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(Date.now()-(+localStorage.getItem(BK+'t')||0)>1200000)snap('auto');}catch(e){toast('Enregistrement impossible (stockage bloqué)');}try{cSched();}catch(e){}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=a=>a.reduce((x,y)=>x+y,0);
@@ -353,7 +365,7 @@ function render(){
  else{top=topbar(null,false);h=vRegl();}
  $('#top').innerHTML=top;$('#app').innerHTML=h;
 }
-function welcome(){return '<h1>Bienvenue</h1><div class="grp"><div class="row"><div class="g"><span class="sub">Aucune donnée pour l\'instant. Tout reste enregistré uniquement sur cet appareil.</span></div></div></div><button class="btn" data-a="wizard">Monter mon budget pas à pas</button><button class="btn pl" data-a="tour">Voir la visite guidée</button>'+(isStandalone()?'':'<button class="btn pl" data-a="home-tour">Installer sur l\'écran d\'accueil</button>')+'<button class="btn pl" data-a="import">Importer mes données</button><button class="btn pl" data-a="start">Commencer à vide</button>';}
+function welcome(){return '<h1>Bienvenue</h1><div class="grp"><div class="row"><div class="g"><span class="sub">Aucune donnée pour l\'instant. Tout reste enregistré uniquement sur cet appareil.</span></div></div></div><button class="btn" data-a="wizard">Monter mon budget pas à pas</button><button class="btn pl" data-a="tour">Voir la visite guidée</button>'+(isStandalone()?'':'<button class="btn pl" data-a="home-tour">Installer sur l\'écran d\'accueil</button>')+'<button class="btn pl" data-a="import">Importer mes données</button><button class="btn pl" data-a="cloud">Compte et sauvegarde en ligne</button><button class="btn pl" data-a="start">Commencer à vide</button>';}
 
 /* ---------- Mois ---------- */
 function vMois(k){
@@ -619,7 +631,7 @@ function searchRes(q){
 function vRegl(){
  const s=S.settings,u=S.ui;
  const F=(l,id,v,mode)=>'<div class="row"><span class="lab">'+l+'</span><input class="f" type="text" inputmode="'+mode+'" data-s="'+id+'" value="'+v+'"></div>';
- let h='<h1>Réglages</h1><div class="sec" style="margin-top:0">Premiers pas</div><div class="grp"><div class="row tap" data-a="wizard"><span class="wz-ic">'+ic('sliders')+'</span><div class="g"><span>Assistant de configuration</span><span class="sub">Revenus, charges fixes, crédits, objectif, épargne</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div><div class="row tap" data-a="tour"><span class="wz-ic">'+ic('eye')+'</span><div class="g"><span>Revoir la visite guidée</span><span class="sub">Le tour de l\'app en 1 minute</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div><div class="row tap" data-a="home-tour"><span class="wz-ic">'+ic('share')+'</span><div class="g"><span>Installer sur l\'écran d\'accueil</span><span class="sub">'+(isStandalone()?'Déjà installée':'Tuto pas à pas pour iPhone')+'</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div><div class="sec">Apparence</div><div class="grp">'+
+ let h='<h1>Réglages</h1><div class="sec" style="margin-top:0">Premiers pas</div><div class="grp"><div class="row tap" data-a="wizard"><span class="wz-ic">'+ic('sliders')+'</span><div class="g"><span>Assistant de configuration</span><span class="sub">Revenus, charges fixes, crédits, objectif, épargne</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div><div class="row tap" data-a="tour"><span class="wz-ic">'+ic('eye')+'</span><div class="g"><span>Revoir la visite guidée</span><span class="sub">Le tour de l\'app en 1 minute</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div><div class="row tap" data-a="home-tour"><span class="wz-ic">'+ic('share')+'</span><div class="g"><span>Installer sur l\'écran d\'accueil</span><span class="sub">'+(isStandalone()?'Déjà installée':'Tuto pas à pas pour iPhone')+'</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div><div class="sec">Compte et sécurité</div><div class="grp">'+cloudRows()+'</div><div class="sec">Apparence</div><div class="grp">'+
  '<div class="row"><span>Thème</span><span class="v">'+seg('theme',[['auto','Auto'],['light','Clair'],['dark','Sombre']],u.theme)+'</span></div>'+
  '<div class="row"><span>Taille du texte</span><span class="v">'+seg('size',[['s','Petit'],['m','Normal'],['l','Grand']],u.size)+'</span></div>'+
  '<div class="row"><span>Densité</span><span class="v">'+seg('dense',[['0','Confortable'],['1','Compacte']],u.dense?'1':'0')+'</span></div>'+
@@ -634,7 +646,7 @@ function vRegl(){
   '<div class="row tap" data-a="names"><div class="g"><span>Renommer</span><span class="sub">Catégories et lignes de revenus</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(['salaire','prime','apl','avance','recu','retrait'].map(x=>revFx()[x]))+xsum(revFx().extra))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="bk"><div class="g"><span>Sauvegardes automatiques</span><span class="sub">'+bkList().length+' versions gardées · retrouve un état précédent</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.16</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.17</div>';
  return h;
 }
 
@@ -871,6 +883,200 @@ function fxMoney(id,kind){
    if(p.animate){const an=p.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:'translate(calc(-50% + '+dx*.7+'px),calc(-50% + '+dy*.7+'px)) scale(1.15) rotate('+(Math.random()*120-60)+'deg)',opacity:1,offset:.55},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+(dy+26)+'px)) scale(.7)',opacity:0}],{duration:850+Math.random()*350,easing:'cubic-bezier(.2,.8,.3,1)'});an.onfinish=()=>p.remove();}else p.remove();
   }
  }
+}
+
+/* ---------- compte + sauvegarde en ligne (3.17) ---------- */
+const FB={k:'AIzaSyBWaddaHt58OLNjKoeqWiDnyFVCM430nR0',p:'budget-perso-42a53'},CK='budget_v1_cloud';
+const cLoad=()=>{try{return JSON.parse(localStorage.getItem(CK))||null;}catch(e){return null;}};
+const cSave=o=>{try{if(o)localStorage.setItem(CK,JSON.stringify(o));else localStorage.removeItem(CK);}catch(e){}};
+let CL=cLoad(),cTok=null,cBusy=false,cTimer=null,cErr='';
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s);};
+const hex=a=>Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('');
+const pseudoN=p=>String(p||'').trim().toLowerCase().replace(/\s+/g,'');
+const pOK=p=>/^[a-z0-9._-]{3,30}$/.test(p);
+const fmtT=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'à l\'instant':m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':fmtT(t);};
+async function kdf(pw,salt,it){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:it||200000},m,256));}
+async function cKeys(ps,pw){const a=await kdf(pw,'budget-auth|'+ps),e=await kdf(pw,'budget-enc|'+ps);return{auth:hex(a),ek:b64(e)};}
+async function fj(url,opt){const r=await fetch(url,opt);let j=null;try{j=await r.json();}catch(e){}if(!r.ok)throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));return j;}
+const IDT='https://identitytoolkit.googleapis.com/v1/accounts:',FS='https://firestore.googleapis.com/v1/projects/'+FB.p+'/databases/(default)/documents/';
+async function cAuth(mode,ps,auth){const j=await fj(IDT+(mode==='new'?'signUp':'signInWithPassword')+'?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ps+'@budget.app',password:auth,returnSecureToken:true})});return{uid:j.localId,refresh:j.refreshToken,tok:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1000};}
+async function cToken(){
+ if(!CL)throw new Error('NOCL');if(cTok&&cTok.exp>Date.now())return cTok.tok;
+ const j=await fj('https://securetoken.googleapis.com/v1/token?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(CL.refresh)});
+ cTok={tok:j.id_token,exp:Date.now()+(+j.expires_in-60)*1000};if(j.refresh_token&&j.refresh_token!==CL.refresh){CL.refresh=j.refresh_token;cSave(CL);}return cTok.tok;
+}
+async function gz(inp,dir){const cs=dir==='c'?new CompressionStream('gzip'):new DecompressionStream('gzip'),w=cs.writable.getWriter();w.write(dir==='c'?new TextEncoder().encode(inp):inp);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer());}
+async function cEnc(obj){const raw=await gz(JSON.stringify(obj),'c'),key=await crypto.subtle.importKey('raw',u8(CL.ek),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,raw)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return 'b1.'+b64(o);}
+async function cDec(s){if(String(s).slice(0,3)!=='b1.')throw new Error('FORMAT');const o=u8(s.slice(3)),key=await crypto.subtle.importKey('raw',u8(CL.ek),'AES-GCM',false,['decrypt']),raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},key,o.slice(12)));return JSON.parse(new TextDecoder().decode(await gz(raw,'d')));}
+const hasData=()=>keys().length>0||(S.settings.fixes||[]).length>0||(S.settings.savings||[]).length>0||(S.invest||[]).length>0;
+const cHash=()=>{const o=Object.assign({},S);delete o.prices;delete o.sel;const s=JSON.stringify(o);let x=5381;for(let i=0;i<s.length;i++)x=((x*33)^s.charCodeAt(i))>>>0;return x+'.'+s.length;};
+async function cPush(force){
+ if(!CL||cBusy||!hasData())return false;const h=cHash();if(!force&&h===CL.h)return true;cBusy=true;let ok=false;
+ try{const tok=await cToken(),d=await cEnc(S),t=Date.now(),id=String(t).padStart(13,'0');
+  await fj(FS+'users/'+CL.uid+'/v/'+id,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({fields:{d:{stringValue:d},t:{integerValue:String(t)}}})});
+  CL.h=h;CL.t=t;cSave(CL);cErr='';ok=true;}catch(e){cErr=String(e.message||e);}
+ cBusy=false;return ok;
+}
+async function cList(n){const tok=await cToken(),j=await fj(FS+'users/'+CL.uid+':runQuery',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({structuredQuery:{from:[{collectionId:'v'}],orderBy:[{field:{fieldPath:'__name__'},direction:'DESCENDING'}],limit:n||30}})});return (j||[]).filter(x=>x.document).map(x=>({t:+x.document.fields.t.integerValue,d:x.document.fields.d.stringValue}));}
+function cSched(){if(!CL)return;clearTimeout(cTimer);const w=Math.max(20000,120000-(Date.now()-(CL.t||0)));cTimer=setTimeout(()=>cPush(false),w);}
+function cApply(d){snap('avant restauration en ligne');const ui=S.ui;S=Object.assign({},DEF,d,{settings:Object.assign({},DEF.settings,d.settings),ui:Object.assign({},UI0,d.ui||ui)});if(!S.sel||!S.months[S.sel])S.sel=keys().slice(-1)[0]||null;tab='mois';save();CL.h=cHash();cSave(CL);render();}
+const cState=()=>!CL?'':cErr?'Dernière sauvegarde en échec, réessaie':CL.t?'Sauvegardé '+ago(CL.t):'Pas encore sauvegardé';
+function cloudRows(){const chev=ic('right').replace('<svg','<svg class="chev"');
+ return '<div class="row tap" data-a="cloud"><span class="wz-ic">'+ic('cloud')+'</span><div class="g"><span>Sauvegarde en ligne</span><span class="sub">'+(CL?esc(CL.pseudo)+' · '+cState():'Compte avec pseudo et mot de passe, sans e-mail')+'</span></div>'+chev+'</div>'+
+ '<div class="row tap" data-a="lock"><span class="wz-ic">'+ic('lock')+'</span><div class="g"><span>Verrouillage de l\'app</span><span class="sub">'+(LKS&&LKS.pin?'Actif'+(LKS.bio?' · biométrie':''):'Code PIN, Face ID ou empreinte')+'</span></div>'+chev+'</div>';}
+async function cAfterLogin(){
+ let L=[];try{L=await cList(1);}catch(e){}
+ if(!L.length){await cPush(true);toast('Connecté');lockOffer();return;}
+ let d;try{d=await cDec(L[0].d);}catch(e){toast('La sauvegarde en ligne est illisible');return;}
+ if(!hasData()||confirm('Une sauvegarde en ligne existe ('+fmtT(L[0].t)+').\n\nOK : la restaurer sur ce téléphone (ce qui est ici reste dans les sauvegardes automatiques).\nAnnuler : garder ce téléphone tel quel.')){cApply(d);toast('Données restaurées');}
+ else{await cPush(true);toast('Connecté');}
+ lockOffer();
+}
+function cloudSheet(m0){
+ if(CL)return cloudInfo();
+ let mode=m0==='in'?'in':'new';
+ const body='<div class="chips" id="c-mode" style="padding:.2rem .3rem .6rem"><button class="chip" data-m="new">Créer un compte</button><button class="chip" data-m="in">Se connecter</button></div>'+
+  '<div class="grp"><div class="row"><span class="lab">Pseudo</span><input class="f" id="c-ps" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="ex. paul56"></div>'+
+  '<div class="row"><span class="lab">Mot de passe</span><input class="f" id="c-pw" type="password" autocomplete="current-password" placeholder="8 caractères min."></div>'+
+  '<div class="row" id="c-r2"><span class="lab">Confirmer</span><input class="f" id="c-pw2" type="password" autocomplete="new-password" placeholder="Répète le mot de passe"></div></div>'+
+  '<div class="note" id="c-note"></div><div class="note" id="c-st" style="color:var(--red)"></div>';
+ sheet('Compte','Valider',body,sh=>{
+  const q=s=>sh.querySelector(s),st=t=>{q('#c-st').textContent=t||'';},ok=q('[data-ok]');
+  const draw=()=>{q('#c-mode').querySelectorAll('.chip').forEach(b=>b.classList.toggle('ok',b.dataset.m===mode));q('#c-r2').style.display=mode==='new'?'':'none';
+   q('#c-note').textContent=mode==='new'?'Pas d\'e-mail, pas de nom : juste un pseudo et un mot de passe. Tes données sont chiffrées sur ton téléphone avant d\'être envoyées, personne ne peut les lire. Attention : si tu perds ton mot de passe, rien ne permet de le récupérer.':'Retrouve ta sauvegarde en ligne avec ton pseudo et ton mot de passe.';};
+  q('#c-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;st('');draw();};draw();
+  ok.onclick=async()=>{
+   const ps=pseudoN(q('#c-ps').value),pw=q('#c-pw').value;
+   if(!pOK(ps)){st('Pseudo : 3 à 30 caractères (lettres, chiffres, point, tiret)');return;}
+   if(pw.length<8){st('Mot de passe : 8 caractères minimum');return;}
+   if(mode==='new'&&pw!==q('#c-pw2').value){st('Les deux mots de passe sont différents');return;}
+   ok.disabled=true;st('');q('#c-note').textContent='Un instant…';
+   try{const K=await cKeys(ps,pw);let a;
+    try{a=await cAuth(mode,ps,K.auth);}catch(e){const m=String(e.message);throw new Error(m.indexOf('EMAIL_EXISTS')>=0?'Ce pseudo est déjà pris, choisis-en un autre.':(m.indexOf('INVALID')>=0||m.indexOf('NOT_FOUND')>=0||m.indexOf('PASSWORD')>=0)?'Pseudo ou mot de passe incorrect.':m.indexOf('TOO_MANY')>=0?'Trop d\'essais, réessaie dans quelques minutes.':'Connexion impossible, vérifie ta connexion internet.');}
+    CL={pseudo:ps,uid:a.uid,refresh:a.refresh,ek:K.ek,h:'',t:0};cTok={tok:a.tok,exp:a.exp};cSave(CL);sh.remove();
+    if(mode==='new'){const p=await cPush(true);toast(p?'Compte créé, données sauvegardées':'Compte créé');lockOffer();}else await cAfterLogin();
+    render();
+   }catch(e){st(e.message);q('#c-note').textContent='';ok.disabled=false;}
+  };
+ },'Annuler');
+}
+function cloudInfo(){
+ const body='<div class="grp"><div class="row"><span>Pseudo</span><b class="v">'+esc(CL.pseudo)+'</b></div><div class="row"><div class="g"><span>État</span><span class="sub" id="c-s">'+esc(cState())+'</span></div></div></div>'+
+  '<button class="btn" id="c-push">Sauvegarder maintenant</button><button class="btn pl" id="c-vers">Versions en ligne</button><button class="btn dg" id="c-out">Se déconnecter</button>'+
+  '<div class="note">Tes données sont chiffrées avant l\'envoi. La sauvegarde part toute seule quand tu modifies quelque chose.</div>';
+ sheet('Sauvegarde en ligne','Fermer',body,sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>sh.remove();
+  sh.querySelector('#c-push').onclick=async e=>{e.target.disabled=true;const p=await cPush(true);sh.querySelector('#c-s').textContent=p?cState():'Échec : '+cErr;e.target.disabled=false;render();};
+  sh.querySelector('#c-vers').onclick=()=>{sh.remove();cVersions();};
+  sh.querySelector('#c-out').onclick=()=>{if(confirm('Te déconnecter ? Tes données restent sur ce téléphone et en ligne.')){CL=null;cTok=null;cSave(null);sh.remove();render();toast('Déconnecté');}};
+ },'');
+}
+async function cVersions(){
+ const sh=sheet('Versions en ligne','Fermer','<div class="note" id="v-b">Chargement…</div>',s=>{s.querySelector('[data-ok]').onclick=()=>s.remove();},'');
+ let L;try{L=await cList(30);}catch(e){sh.querySelector('#v-b').textContent='Impossible de lire les versions : '+e.message;return;}
+ if(!L.length){sh.querySelector('#v-b').textContent='Aucune version en ligne pour l\'instant.';return;}
+ sh.querySelector('.sb').innerHTML='<div class="grp">'+L.map((x,i)=>'<div class="row tap" data-i="'+i+'"><div class="g"><span>'+fmtT(x.t)+'</span><span class="sub">Toucher pour restaurer</span></div></div>').join('')+'</div><div class="note">Restaurer remplace les données de ce téléphone. L\'état actuel est gardé dans les sauvegardes automatiques.</div>';
+ sh.querySelector('.sb').onclick=async e=>{const r=e.target.closest('[data-i]');if(!r)return;const x=L[+r.dataset.i];if(!confirm('Restaurer la version du '+fmtT(x.t)+' ?'))return;
+  try{const d=await cDec(x.d);cApply(d);sh.remove();toast('Version restaurée');}catch(err){toast('Version illisible');}};
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&CL)cPush(false);});
+if(CL)setTimeout(()=>cPush(false),4000);
+
+/* ---------- verrouillage (3.17) ---------- */
+const LK='budget_v1_lock',LT='budget_v1_lt';
+const lkLoad=()=>{try{return JSON.parse(localStorage.getItem(LK))||null;}catch(e){return null;}};
+let LKS=lkLoad();
+const lkSave=()=>{try{if(LKS)localStorage.setItem(LK,JSON.stringify(LKS));else localStorage.removeItem(LK);}catch(e){}};
+const pinH=(pin,salt)=>kdf(pin,'pin|'+salt,100000).then(hex);
+const LGO='<svg class="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0b0b10"/><rect x="13" y="16" width="38" height="7" rx="3.5" fill="#6a7dff"/><rect x="13" y="28" width="28" height="7" rx="3.5" fill="#fff"/><rect x="13" y="40" width="18" height="7" rx="3.5" fill="#ffffffcc"/><circle cx="41" cy="43.5" r="3.5" fill="#34d46b"/></svg>';
+function pinPad(o){
+ const old=document.getElementById('lock');if(old)old.remove();
+ const el=document.createElement('div');el.className='lk';el.id='lock';let pin='';
+ const keys='123456789'.split('').map(d=>'<button data-d="'+d+'">'+d+'</button>').join('')+'<button class="z" data-k="x">'+(o.bio?ic('shield'):'')+'</button><button data-d="0">0</button><button class="z" data-k="b" aria-label="Effacer">'+ic('backspace')+'</button>';
+ el.innerHTML=LGO+'<h2>'+esc(o.title)+'</h2><p id="lk-s">'+esc(o.sub||'')+'</p><div class="dots" id="lk-d"><i></i><i></i><i></i><i></i></div><div class="keys">'+keys+'</div>'+(o.links||[]).map((l,i)=>'<button class="lnk" data-l="'+i+'">'+esc(l.t)+'</button>').join('');
+ document.body.appendChild(el);
+ const d=el.querySelectorAll('#lk-d i'),s=el.querySelector('#lk-s'),dr=()=>d.forEach((x,i)=>x.classList.toggle('on',i<pin.length));
+ const api={el,msg:t=>{s.textContent=t||'';},close:()=>el.remove(),clear:()=>{pin='';dr();}};
+ el.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l!=null){o.links[+b.dataset.l].fn(api);return;}
+  if(b.dataset.k==='x'){if(o.bio)o.bio(api);return;}
+  if(b.dataset.k==='b'){pin=pin.slice(0,-1);dr();return;}
+  if(b.dataset.d==null||pin.length>=4)return;
+  pin+=b.dataset.d;dr();
+  if(pin.length===4){const p=pin;const r=await o.onPin(p,api);if(r){const dd=el.querySelector('#lk-d');dd.classList.add('bad');setTimeout(()=>dd.classList.remove('bad'),450);api.msg(typeof r==='string'?r:'');pin='';dr();}}
+ });
+ if(o.cancel){const c=document.createElement('button');c.className='lk-x';c.textContent='Annuler';c.onclick=()=>{el.remove();o.cancel();};el.appendChild(c);}
+ if(o.autobio&&o.bio)setTimeout(()=>o.bio(api),350);
+ return api;
+}
+const bioOK=async()=>{try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(e){return false;}};
+async function bioReg(){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Budget'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'budget',displayName:'Budget'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000,attestation:'none'}});return b64(new Uint8Array(c.rawId));}
+async function bioCheck(){const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:u8(LKS.bio)}],userVerification:'required',timeout:60000}});return !!c;}
+let lkBusy=false;
+function lockShow(auto){
+ if(!LKS||!LKS.pin||document.getElementById('lock'))return;
+ const bio=LKS.bio?async api=>{if(lkBusy)return;lkBusy=true;try{if(await bioCheck()){lkFail(0);api.close();}}catch(e){}lkBusy=false;}:null;
+ const links=[];if(CL)links.push({t:'Mot de passe du compte',fn:api=>lockPw(api)});links.push({t:'Code oublié ?',fn:api=>lockForgot(api)});
+ pinPad({title:'Budget',sub:'Entre ton code',bio,autobio:!!auto,links,onPin:async(p,api)=>{
+  const now=Date.now();if(LKS.u&&now<LKS.u)return 'Trop d\'essais, patiente '+Math.ceil((LKS.u-now)/1000)+' s';
+  if(await pinH(p,LKS.pin.s)===LKS.pin.h){lkFail(0);api.close();return false;}
+  lkFail((LKS.f||0)+1);return LKS.u&&LKS.u>now?'Trop d\'essais, patiente '+Math.ceil((LKS.u-now)/1000)+' s':'Code incorrect';}});
+}
+function lkFail(n){if(!LKS)return;LKS.f=n;LKS.u=n>=5?Date.now()+Math.min(600000,30000*Math.pow(2,n-5)):0;lkSave();}
+function lockPw(api){
+ const el=api.el;el.innerHTML=LGO+'<h2>Mot de passe du compte</h2><p id="lk-s">Pseudo : '+esc(CL.pseudo)+'</p><input class="lk-i" id="lk-pw" type="password" autocomplete="current-password" placeholder="Mot de passe"><button class="lk-b" id="lk-go">Débloquer</button><button class="lnk" id="lk-bk">Retour</button>';
+ const go=async()=>{const pw=el.querySelector('#lk-pw').value;if(!pw)return;el.querySelector('#lk-go').disabled=true;const k=b64(await kdf(pw,'budget-enc|'+CL.pseudo));
+  if(k===CL.ek){lkFail(0);el.remove();toast('Débloqué. Tu peux changer ton code dans Réglages.');}else{el.querySelector('#lk-s').textContent='Mot de passe incorrect';el.querySelector('#lk-go').disabled=false;}};
+ el.querySelector('#lk-go').onclick=go;el.querySelector('#lk-pw').onkeydown=e=>{if(e.key==='Enter')go();};
+ el.querySelector('#lk-bk').onclick=()=>{el.remove();lockShow();};
+}
+function lockForgot(api){
+ const el=api.el;el.innerHTML=LGO+'<h2>Code oublié</h2><p style="max-width:20rem">'+(CL?'Le plus simple : débloque avec le mot de passe de ton compte.':'Sans compte en ligne, la seule solution est d\'effacer les données de ce téléphone.')+' Effacer supprime tout ici'+(CL?' ; tu pourras ensuite te reconnecter et restaurer ta sauvegarde en ligne.':' : fais-le seulement si tu as un export de tes données.')+'</p>'+(CL?'<button class="lk-b" id="lk-pwb">Utiliser mon mot de passe</button>':'')+'<button class="lk-b red" id="lk-wipe">Effacer les données</button><button class="lnk" id="lk-bk">Retour</button>';
+ el.querySelector('#lk-bk').onclick=()=>{el.remove();lockShow();};
+ const pb=el.querySelector('#lk-pwb');if(pb)pb.onclick=()=>lockPw(api);
+ el.querySelector('#lk-wipe').onclick=()=>{
+  if(!confirm('Effacer toutes les données de ce téléphone ? Cette action est définitive.'))return;
+  const t=prompt('Pour confirmer, écris EFFACER');if(!t||t.trim().toUpperCase()!=='EFFACER')return;
+  try{Object.keys(localStorage).filter(k=>k.indexOf('budget_v1')===0).forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();};
+}
+function lockInit(){if(!LKS||!LKS.pin)return;const lt=+localStorage.getItem(LT)||0;if(Date.now()-lt>=(LKS.delay||0)*60000)lockShow(true);}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){try{localStorage.setItem(LT,String(Date.now()));}catch(e){}return;}
+ if(LKS&&LKS.pin){const lt=+localStorage.getItem(LT)||0;if(Date.now()-lt>=(LKS.delay||0)*60000)lockShow(true);}
+});
+function pinSetup(after){
+ let first=null;
+ const step=()=>pinPad({title:first?'Confirme ton code':'Choisis un code',sub:first?'Saisis-le une seconde fois':'4 chiffres',cancel:()=>{},onPin:async(p,api)=>{
+  if(!first){first=p;api.close();step();return false;}
+  if(p!==first){first=null;api.close();pinPad({title:'Choisis un code',sub:'Les deux codes étaient différents, recommence',cancel:()=>{},onPin:async(p2,a2)=>{first=p2;a2.close();step();return false;}});return false;}
+  const s=hex(crypto.getRandomValues(new Uint8Array(8)));LKS=Object.assign({delay:0},LKS||{},{pin:{s,h:await pinH(p,s)},f:0,u:0});lkSave();api.close();toast('Code enregistré');after&&after();}});
+ step();
+}
+async function lockOffer(){
+ if(LKS&&LKS.pin)return;
+ sheet('Verrouiller l\'app ?','Choisir un code','<div class="grp"><div class="row"><div class="g"><span class="sub" style="white-space:normal">Ajoute un code à 4 chiffres, avec Face ID ou ton empreinte si ton téléphone le permet. Ça évite qu\'on ouvre ton budget par-dessus ton épaule.</span></div></div></div>',sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>{sh.remove();pinSetup(async()=>{render();if(await bioOK()&&confirm('Activer aussi Face ID / l\'empreinte ?')){try{LKS.bio=await bioReg();lkSave();toast('Biométrie activée');}catch(e){toast('Biométrie non disponible ici');}render();}});};
+ },'Plus tard');
+}
+function lockSheet(){
+ const on=LKS&&LKS.pin,D=[[0,'Immédiat'],[1,'1 min'],[5,'5 min'],[15,'15 min']];
+ const body=on?'<div class="grp"><div class="row tap" id="l-bio"><div class="g"><span>Face ID / empreinte</span><span class="sub" id="l-bs">'+(LKS.bio?'Activé':'Désactivé')+'</span></div><span class="v sub">'+(LKS.bio?'Désactiver':'Activer')+'</span></div></div>'+
+  '<div class="sec" style="margin-top:.8rem">Verrouiller après</div><div class="chips" id="l-d" style="padding:.2rem .3rem .5rem">'+D.map(x=>'<button class="chip'+((LKS.delay||0)===x[0]?' ok':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
+  '<button class="btn pl" id="l-ch">Changer le code</button><button class="btn dg" id="l-off">Désactiver le verrouillage</button>':
+  '<div class="grp"><div class="row"><div class="g"><span class="sub" style="white-space:normal">Un code à 4 chiffres s\'affichera à l\'ouverture de l\'app, avec Face ID ou l\'empreinte si ton téléphone le permet.</span></div></div></div><button class="btn" id="l-on">Choisir un code</button>';
+ sheet('Verrouillage','Fermer',body+'<div class="note">C\'est un verrou de confort : il écarte les curieux, mais ne remplace pas le chiffrement de ta sauvegarde en ligne.</div>',sh=>{
+  sh.querySelector('[data-ok]').onclick=()=>sh.remove();
+  const re=()=>{sh.remove();lockSheet();render();};
+  const q=s=>sh.querySelector(s);
+  if(!on){q('#l-on').onclick=()=>{sh.remove();pinSetup(()=>{render();lockSheet();});};return;}
+  q('#l-bio').onclick=async()=>{if(LKS.bio){LKS.bio=null;lkSave();re();return;}if(!(await bioOK())){toast('Biométrie non disponible sur cet appareil');return;}try{LKS.bio=await bioReg();lkSave();re();}catch(e){toast('Activation annulée ou impossible');}};
+  q('#l-d').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;LKS.delay=+b.dataset.v;lkSave();re();};
+  q('#l-ch').onclick=()=>{sh.remove();pinSetup(()=>{render();lockSheet();});};
+  q('#l-off').onclick=()=>{if(confirm('Désactiver le verrouillage ?')){LKS=null;lkSave();re();}};
+ },'');
 }
 
 /* ---------- visite guidée + assistant (3.15) ---------- */
@@ -1142,7 +1348,7 @@ document.addEventListener('click',e=>{
  else if(a==='bk')bkSheet();
  else if(a==='tour')tour();
  else if(a==='wizard')wizard();
- else if(a==='home-tour')homeTour();else if(a==='g-add')goalSheet();else if(a==='g-edit')goalSheet(t.dataset.id);else if(a==='g-pay')goalPay(t.dataset.id);
+ else if(a==='home-tour')homeTour();else if(a==='cloud')cloudSheet();else if(a==='lock')lockSheet();else if(a==='g-add')goalSheet();else if(a==='g-edit')goalSheet(t.dataset.id);else if(a==='g-pay')goalPay(t.dataset.id);
  else if(a==='import')importFile();
  else if(a==='reset-ui'){S.ui=Object.assign({},UI0);save();render();toast('Apparence réinitialisée');}
  else if(a==='start'){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');S.months[key]={rev:revFx(),report:0,entries:mkEntries(key,null)};S.sel=key;save();render();}
@@ -1158,6 +1364,7 @@ document.addEventListener('change',e=>{
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 window.__budget={get S(){return S},stats,alertsFor,plan,keys};
+lockInit();
 render();
 if(!keys().length&&!tutoSeen())setTimeout(tour,350);
 })();
