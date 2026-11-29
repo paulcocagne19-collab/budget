@@ -646,7 +646,7 @@ function vRegl(){
   '<div class="row tap" data-a="names"><div class="g"><span>Renommer</span><span class="sub">Catégories et lignes de revenus</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(['salaire','prime','apl','avance','recu','retrait'].map(x=>revFx()[x]))+xsum(revFx().extra))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="bk"><div class="g"><span>Sauvegardes automatiques</span><span class="sub">'+bkList().length+' versions gardées · retrouve un état précédent</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.17</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · version 3.18</div>';
  return h;
 }
 
@@ -1080,6 +1080,21 @@ function lockSheet(){
 }
 
 /* ---------- visite guidée + assistant (3.15) ---------- */
+/* ---------- écran de compte à la première ouverture (3.18) ---------- */
+const GK='budget_v1_acct';
+const gateSeen=()=>{try{return localStorage.getItem(GK)==='1';}catch(e){return true;}};
+const gateMark=()=>{try{localStorage.setItem(GK,'1');}catch(e){}};
+function gateShow(){
+ if(document.getElementById('gate'))return;
+ const o=document.createElement('div');o.className='lk';o.id='gate';
+ o.innerHTML=LGO+'<h2>Crée ton compte</h2><p style="max-width:20rem">Pour ne plus jamais perdre tes données. Juste un pseudo et un mot de passe, pas d\'e-mail, rien de personnel. Tout est chiffré avant de partir en ligne.</p>'+
+  '<button class="lk-b" data-g="new">Créer mon compte</button><button class="lk-b" style="background:rgba(255,255,255,.14);color:#fff" data-g="in">J\'ai déjà un compte</button><button class="lnk" data-g="later">Plus tard</button>'+
+  '<p style="font-size:.8rem;margin:.9rem 0 0;max-width:19rem">Si tu perds ton mot de passe, il n\'y a aucun moyen de le récupérer. Tu pourras créer ton compte plus tard dans Réglages.</p>';
+ o.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;gateMark();o.remove();
+  if(g==='later'){if(!keys().length&&!tutoSeen())setTimeout(tour,150);}else cloudSheet(g);};
+ document.body.appendChild(o);
+}
+
 const TK='budget_v1_tuto';
 const tutoSeen=()=>{try{return localStorage.getItem(TK)==='1';}catch(e){return false;}};
 const tutoMark=()=>{try{localStorage.setItem(TK,'1');}catch(e){}};
@@ -1366,7 +1381,8 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 window.__budget={get S(){return S},stats,alertsFor,plan,keys};
 lockInit();
 render();
-if(!keys().length&&!tutoSeen())setTimeout(tour,350);
+if(!CL&&!gateSeen())setTimeout(gateShow,300);
+else if(!keys().length&&!tutoSeen())setTimeout(tour,350);
 })();
 </script>
 </body>
