@@ -402,6 +402,41 @@ html,body,button,.row,.tap,[data-a]{touch-action:manipulation}
 .hcard .bl{display:flex;justify-content:space-between;gap:.5rem;font-size:.75rem;flex-wrap:wrap;margin-top:.7rem}.hcard .bl span{white-space:normal}
 .tabs{padding:6px!important;align-items:stretch}
 .tabs button{justify-content:center!important;align-items:center!important;height:100%}
+/* ===== fluidité + néon ===== */
+#app.na>*{animation:none!important}
+.hcard{will-change:auto;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05))!important}
+:root:not(.dark) .hcard{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.5))!important}
+.tabs{-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.top.sc{-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.sheet{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.gbg i{width:70vmax;height:70vmax;animation-duration:70s}
+@keyframes g1{to{transform:translate3d(14vmax,10vmax,0)}}@keyframes g2{to{transform:translate3d(-14vmax,9vmax,0)}}@keyframes g3{to{transform:translate3d(16vmax,-10vmax,0)}}
+.tabs .bub{transition:transform .36s cubic-bezier(.3,1.18,.45,1)}
+.tabs button{transition:color .15s}.tabs button svg{transition:transform .25s cubic-bezier(.3,1.3,.5,1),stroke .2s}
+.tabs button.on svg{transform:scale(1.08)}
+.shade{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* néon : suit le thème */
+:root{--nc:#2bd9ff}
+:root[data-t=aurore]{--nc:#39ff9c}
+:root[data-t=saphir]{--nc:#3b9cff}
+:root[data-t=libre]{--nc:var(--ac)}
+:root:not(.dark){--nc:#6a4dff}
+.hcard{box-shadow:inset 0 1px 0 var(--ghi),0 0 0 1px color-mix(in srgb,var(--nc) 38%,transparent),0 0 30px -8px color-mix(in srgb,var(--nc) 55%,transparent),0 14px 30px -16px var(--gsh)!important}
+.gbal{text-shadow:0 0 22px color-mix(in srgb,var(--nc) 50%,transparent)}
+.gbal.neg{text-shadow:0 0 22px color-mix(in srgb,var(--red) 45%,transparent)}
+:root:not(.dark) .gbal,:root:not(.dark) .gbal.neg{text-shadow:none}
+.tabs{box-shadow:inset 0 1px 0 var(--ghi),0 0 0 1px color-mix(in srgb,var(--nc) 22%,transparent),0 0 22px -10px color-mix(in srgb,var(--nc) 55%,transparent),0 10px 24px -12px var(--gsh)!important}
+.tabs .bub{background:color-mix(in srgb,var(--nc) 22%,rgba(255,255,255,.08));border-color:color-mix(in srgb,var(--nc) 60%,transparent);box-shadow:inset 0 1px 0 var(--ghi),0 0 16px -2px color-mix(in srgb,var(--nc) 60%,transparent)}
+.tabs button.on svg{stroke:var(--nc)}
+.pb i{background:linear-gradient(90deg,color-mix(in srgb,var(--nc) 70%,var(--ac)),var(--nc))!important;box-shadow:0 0 10px color-mix(in srgb,var(--nc) 65%,transparent)}
+.pb.o i{background:var(--red)!important;box-shadow:0 0 10px color-mix(in srgb,var(--red) 60%,transparent)}
+.gspark path:last-of-type{stroke:var(--nc)!important;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--nc) 80%,transparent))}
+.acts .in .rb{box-shadow:inset 0 1px 0 var(--ghi),0 0 18px -6px color-mix(in srgb,var(--gin) 60%,transparent)!important}
+.acts .out .rb{box-shadow:inset 0 1px 0 var(--ghi),0 0 18px -6px color-mix(in srgb,var(--gout) 55%,transparent)!important}
+.themes button.on{border-color:var(--nc);box-shadow:0 0 12px -2px var(--nc)}
+@media(prefers-reduced-motion:reduce){.tabs .bub{transition:none}}
+.tabs{background:color-mix(in srgb,var(--gbg) 60%,rgba(255,255,255,.05))!important}
+:root:not(.dark) .tabs{background:rgba(255,255,255,.72)!important}
 </style>
 </head>
 <body>
@@ -767,7 +802,7 @@ function render0(){
  applyNames();applyUI();
  const k=curKey();
  const T=[['mois','cal','Mois'],['ops','card','Opér.'],['plans','cash','Plans'],['histo','chart','Recap'],['rev','wallet','Revolut'],['regl','sliders','Réglages']];
- {const _o=_ti;$('#tabs').innerHTML='<i class="bub" style="transform:translateX('+_o*100+'%)"></i>'+T.map(t=>'<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+ic(t[1])+t[2]+'</button>').join('');requestAnimationFrame(()=>requestAnimationFrame(()=>gTabs(T)));}
+ {const _tb=$('#tabs');if(_tb.querySelector('.bub')){_tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));gTabs(T);}else{const _o=_ti;$('#tabs').innerHTML='<i class="bub" style="transform:translateX('+_o*100+'%)"></i>'+T.map(t=>'<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+ic(t[1])+t[2]+'</button>').join('');requestAnimationFrame(()=>requestAnimationFrame(()=>gTabs(T)));}}
  let top='',h='';
  if(!k&&tab!=='regl'){top=topbar(null,false);h=welcome();}
  else if(tab==='mois'){top=topbar(k,true,eyeBtn()+'<button class="ib" data-a="add" aria-label="Ajouter une dépense">'+ic('plus')+'</button>');h=vMois(k);}
@@ -777,7 +812,7 @@ function render0(){
  else if(tab==='plans'){top=topbar(null,false,eyeBtn());h=vPlans();}
  else if(tab==='rev'){top=topbar(null,false,eyeBtn());h=vRevolut();setTimeout(refreshPrices,0);}
  else{top=topbar(null,false);h=vRegl();}
- $('#top').innerHTML=top;$('#app').innerHTML=h;{const t=document.querySelector('.top');t&&t.classList.toggle('sc',scrollY>24);}
+ $('#top').innerHTML=top;{const _a=$('#app');_a.classList.toggle('na',window.__lt===tab);window.__lt=tab;}$('#app').innerHTML=h;{const t=document.querySelector('.top');t&&t.classList.toggle('sc',scrollY>24);}
 }
 function welcome(){return '<h1>Bienvenue</h1><div class="grp"><div class="row"><div class="g"><span class="sub">Aucune donnée pour l\'instant. Tout reste enregistré uniquement sur cet appareil.</span></div></div></div><button class="btn" data-a="wizard">Monter mon budget pas à pas</button><button class="btn pl" data-a="tour">Voir la visite guidée</button>'+(isStandalone()?'':'<button class="btn pl" data-a="home-tour">Installer sur l\'écran d\'accueil</button>')+'<button class="btn pl" data-a="import">Importer mes données</button><button class="btn pl" data-a="cloud">Compte et sauvegarde en ligne</button><button class="btn pl" data-a="start">Commencer à vide</button>';}
 
