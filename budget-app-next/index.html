@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Budget test">
-<meta name="theme-color" content="#f2f3f7">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../budget-app/icon-180.png">
 <link rel="icon" href="../budget-app/icon-192.png">
@@ -75,7 +75,7 @@ input.f,select.f{width:100%;border:0;background:transparent;font-size:1rem;text-
 input.f.l{text-align:left}input.f.r{width:6.5rem;flex:none}
 
 /* ===== v3 : Revolut x Apple ===== */
-:root{--bg:#f2f3f7;--card:#fff;--sep:rgba(60,60,67,.12)}
+:root{--bg:#f2f2f7;--card:#fff;--sep:rgba(60,60,67,.12)}
 :root.dark{--bg:#000;--card:#161618;--sep:rgba(255,255,255,.08);--fill:rgba(255,255,255,.09);--bar:rgba(20,20,22,.72);--seg:#3a3a3c}
 body{padding-bottom:calc(6.2rem + env(safe-area-inset-bottom));font-feature-settings:"tnum"}
 .top{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
@@ -213,7 +213,67 @@ main>*{animation:up .4s cubic-bezier(.2,.9,.3,1) both}
 .lk .lk-i{width:100%;max-width:20rem;box-sizing:border-box;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:.9rem;padding:.9rem 1rem;font-size:1.05rem;margin-bottom:.9rem}
 .lk .lk-b{width:100%;max-width:20rem;border:0;background:#fff;color:#111;font-weight:700;font-size:1.02rem;border-radius:999px;padding:.95rem;margin-bottom:.7rem}.lk .lk-b.red{background:#ff453a;color:#fff}.lk .lk-b:disabled{opacity:.5}
 
-.chip.on{background:var(--ac);color:var(--ac-tx)}.seg+.grp{margin-top:.8rem}</style>
+.chip.on{background:var(--ac);color:var(--ac-tx)}.seg+.grp{margin-top:.8rem}
+/* ===== lot 3 : thème iOS ===== */
+:root{--ac:#007aff;--bg:#f2f2f7;--card:#fff;--sep:rgba(60,60,67,.29);--fill:rgba(118,118,128,.12);--bar:rgba(249,249,249,.82);--spr:cubic-bezier(.32,.72,0,1);--rad:.7rem}
+:root.dark{--ac:#0a84ff;--bg:#000;--card:#1c1c1e;--sep:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);--bar:rgba(29,29,31,.8);--seg:#636366}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;padding-bottom:calc(5.2rem + env(safe-area-inset-bottom))}
+.top{position:sticky;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:.5px solid var(--sep);min-height:2.75rem}
+.top .t{font-size:1.0625rem;font-weight:600;letter-spacing:-.01em}
+.ib{background:none;border-radius:.6rem;color:var(--ac)!important;width:2.5rem;height:2.5rem}
+.ib:active{opacity:.4;background:none}
+.ib svg{width:1.35rem;height:1.35rem}
+h1{font-size:2.125rem;font-weight:700;letter-spacing:.2px;margin:.5rem .15rem .7rem}
+.sec{font-size:.8125rem;font-weight:400;text-transform:uppercase;letter-spacing:-.005em;color:var(--tx2);margin:1.6rem 1rem .4rem}
+.grp{border-radius:var(--rad);box-shadow:none;margin-bottom:.5rem}
+.row{min-height:2.75rem;padding:.4rem 1rem;gap:.75rem}
+.row+.row::before{left:1rem;right:0;height:.5px;background:var(--sep)}
+.row.ic+.row.ic::before{left:3.6rem}
+.tap{transition:background .15s}.tap:active{background:var(--fill)}
+.ci{width:1.8rem;height:1.8rem;border-radius:.42rem}.ci svg{width:1.05rem;height:1.05rem}
+.chev{opacity:.4}
+.hero2{padding:.6rem 0 1rem;animation:none}
+.hero2 .k{font-size:.8125rem;text-transform:uppercase;letter-spacing:.02em}
+.hero2 .big{font-size:3.1rem;font-weight:700;letter-spacing:-.02em}
+.qa{gap:1rem}
+.qa button i{width:3.2rem;height:3.2rem;border-radius:1rem;transition:transform .25s var(--spr),opacity .2s}
+.qa button:active i{transform:scale(.92);opacity:.8}
+.qa button{font-size:.6875rem;color:var(--ac)}
+.qa button.g i{background:var(--card);color:var(--ac)}
+.minis{gap:.5rem}.mini{border-radius:var(--rad);padding:.7rem .75rem}
+.mini b{font-size:1.05rem;font-weight:600}
+.btn{border-radius:.85rem;padding:.9rem;font-size:1.0625rem;font-weight:600;transition:transform .25s var(--spr),opacity .15s}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.pl,.btn.dg{background:var(--card)}
+.seg{border-radius:.5rem;padding:2px}.seg button{border-radius:.4rem;font-weight:500;transition:background .25s var(--spr),box-shadow .25s}
+.seg button.on{box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.sw{width:3.2rem;height:1.95rem;border-radius:1rem;transition:background .3s var(--spr)}
+.sw i{width:1.65rem;height:1.65rem;top:.15rem;left:.15rem;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16),0 3px 1px rgba(0,0,0,.1);transition:transform .35s var(--spr)}
+.sw.on{background:var(--grn)}.sw.on i{transform:translateX(1.25rem)}
+.sw:active i{width:1.95rem}.sw.on:active i{transform:translateX(.95rem)}
+.pb{height:.3rem}
+.bd{border-radius:.35rem}
+.chip{border-radius:.6rem}
+.tabs{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:.5px solid var(--sep);box-shadow:none;padding:.4rem .25rem calc(.3rem + env(safe-area-inset-bottom));background:var(--bar)}
+.tabs button{border-radius:0;padding:.15rem 0;font-size:.625rem;font-weight:500;gap:.1rem;background:none!important;transition:color .2s}
+.tabs button svg{width:1.55rem;height:1.55rem;transition:transform .35s var(--spr)}
+.tabs button.on svg{transform:scale(1.12)}
+.tabs button:active svg{transform:scale(.88)}
+@media(min-width:700px){.tabs{left:0;width:auto;transform:none}}
+.toast{bottom:calc(5.6rem + env(safe-area-inset-bottom));border-radius:.9rem;background:rgba(60,60,64,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:tin .35s var(--spr) both}
+@keyframes tin{from{opacity:0;transform:translate(-50%,14px) scale(.95)}to{opacity:1;transform:translate(-50%,0)}}
+.shade{animation:fd .3s both}
+.sheet{border-radius:.9rem .9rem 0 0;animation:sl .5s var(--spr) both;position:relative}
+.sheet::before{content:"";display:block;position:sticky;top:0;z-index:3;width:2.3rem;height:.3rem;border-radius:.2rem;background:var(--sep);margin:.35rem auto -.6rem}
+.sh{background:var(--bar);border-bottom:.5px solid var(--sep);padding:.85rem 1rem .6rem}
+.sh b{font-weight:600}
+main>*{animation:fd .3s both}
+.hero2,.hero2 *{animation:none}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+input.f::placeholder{color:var(--tx2);opacity:.6}
+input,select{-webkit-appearance:none;appearance:none}
+.sw{margin-left:auto}
+</style>
 </head>
 <body>
 <div id="top"></div>
@@ -498,7 +558,7 @@ function applyUI(){
  r.classList.toggle('dark',dark);r.classList.toggle('compact',!!u.dense);r.classList.remove('s','l');if(u.size==='s')r.classList.add('s');if(u.size==='l')r.classList.add('l');
  r.style.setProperty('--ac',u.accent);r.style.setProperty('--ac-tx',lum(u.accent)>.45?'#000':'#fff');
  document.body.classList.toggle('priv',!!u.priv);
- const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#000000':'#f2f3f7';
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#000000':'#f2f2f7';
 }
 if(mq&&mq.addEventListener)mq.addEventListener('change',applyUI);
 
@@ -561,7 +621,7 @@ function recovery(err){
 
 /* ---------- composants ---------- */
 const curKey=()=>{const ks=keys();if(!ks.length)return null;if(!S.sel||!S.months[S.sel])S.sel=ks[ks.length-1];return S.sel;};
-const tile=id=>{const c=S.ui.catColor?CAT[id].c:'var(--ac)';return '<span class="ci" style="background:color-mix(in srgb,'+c+' 20%,transparent);color:'+c+'">'+ic(CAT[id].i)+'</span>';};
+const tile=id=>{const c=S.ui.catColor?CAT[id].c:'var(--ac)';return '<span class="ci" style="background:'+c+';color:#fff">'+ic(CAT[id].i)+'</span>';};
 const eyeBtn=()=>'<button class="ib" data-a="priv" aria-label="Masquer les montants">'+ic(S.ui.priv?'eyeoff':'eye')+'</button>';
 function topbar(k,withNav,right){
  const ks=keys(),i=ks.indexOf(k);let h='<div class="top">';
@@ -871,7 +931,7 @@ function vRegl(){
   '<div class="row tap" data-a="names"><div class="g"><span>Renommer</span><span class="sub">Catégories et lignes de revenus</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div>'+
   '<div class="row tap" data-a="revfix"><div class="g"><span>Revenus récurrents</span><span class="sub">Salaire, prime d\'activité… préremplis à chaque nouveau mois</span></div><span class="v sub">'+eur0(sum(['salaire','prime','apl','avance','recu','retrait'].map(x=>revFx()[x]))+xsum(revFx().extra))+'</span>'+ic('right').replace('<svg','<svg class="chev"')+'</div></div>'+
  '<div class="sec">Données</div><div class="grp"><div class="row tap" data-a="bk"><div class="g"><span>Sauvegardes automatiques</span><span class="sub">'+bkList().length+' versions gardées · retrouve un état précédent</span></div>'+ic('right').replace('<svg','<svg class="chev"')+'</div><div class="row tap" data-a="export"><span style="color:var(--ac)">Exporter une sauvegarde</span></div><div class="row tap" data-a="import"><span style="color:var(--ac)">Importer un fichier .json</span></div><div class="row tap" data-a="reset-ui"><span style="color:var(--ac)">Réinitialiser l\'apparence</span></div><div class="row tap" data-a="wipe"><span style="color:var(--red)">Tout effacer</span></div></div>'+
- '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · TEST 4.0 · lot 2 · schéma 3</div>';
+ '<div class="note">Tes données restent uniquement dans ce téléphone : pense à exporter une sauvegarde de temps en temps.</div><div class="note" style="text-align:center;margin-top:1rem">Budget · TEST 4.0 · lot 3 · iOS · schéma 3</div>';
  return h;
 }
 
